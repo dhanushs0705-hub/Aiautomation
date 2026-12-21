@@ -13,6 +13,8 @@ import {
   RefreshCw,
   Coins,
   Plus,
+  RotateCcw,
+  Trash2,
 } from "lucide-react";
 import { formatBytes, formatDateTime, formatShortDate } from "@/lib/utils";
 import { PLAN_TIERS } from "@/lib/constants";
@@ -185,6 +187,62 @@ export function AdminDashboardClient({
     toast.success(
       `Updated ${user.email} credits to ${nextCredits.toLocaleString()}.`
     );
+    void refreshOverview();
+  }
+
+  async function handleResetToGoogle(user: AdminUserMetric) {
+    if (
+      !confirm(
+        `Force "${user.email}" to sign in with Google from the start and re-create their username & password? (Their archived invoices will be kept.)`
+      )
+    ) {
+      return;
+    }
+
+    const res = await fetch(`/api/admin/users/${user.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ reset_to_google: true }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      toast.error(data.error || "Failed to reset user login.");
+      return;
+    }
+
+    setUsers((prev) =>
+      prev.map((u) =>
+        u.id === user.id
+          ? { ...u, username: null, onboarding_completed: false, is_online: false }
+          : u
+      )
+    );
+    toast.success(
+      `${user.email} signed out & reset. They must sign in with Google from the start.`
+    );
+    void refreshOverview();
+  }
+
+  async function handleRemoveUser(user: AdminUserMetric) {
+    if (
+      !confirm(
+        `Permanently REMOVE "${user.email}" from Folio? This deletes their account, profile, and all ${user.invoice_count} archived PDF(s).`
+      )
+    ) {
+      return;
+    }
+
+    const res = await fetch(`/api/admin/users/${user.id}`, {
+      method: "DELETE",
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      toast.error(data.error || "Failed to remove user.");
+      return;
+    }
+
+    setUsers((prev) => prev.filter((u) => u.id !== user.id));
+    toast.success(`Removed user ${user.email} from the platform.`);
     void refreshOverview();
   }
 
@@ -383,6 +441,7 @@ export function AdminDashboardClient({
                       <th className="px-4 py-3">Quota Cap</th>
                       <th className="px-4 py-3 text-right">Invoices / AI</th>
                       <th className="px-4 py-3 text-right">Access Gate</th>
+                      <th className="px-4 py-3 text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#F0EFEA]">
@@ -559,6 +618,36 @@ export function AdminDashboardClient({
                                 aria-label={`Toggle access for ${u.email}`}
                               />
                             </div>
+                          </td>
+
+                          <td className="whitespace-nowrap px-4 py-3.5 text-right">
+                            {u.role === "owner" ? (
+                              <span className="text-[11px] text-[#96938A]">—</span>
+                            ) : (
+                              <div className="inline-flex items-center gap-1">
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => void handleResetToGoogle(u)}
+                                  title="Sign out user and require fresh Google login + username setup"
+                                  className="h-7 px-2 text-[11px]"
+                                >
+                                  <RotateCcw className="h-3 w-3 text-[#5B7C99]" />
+                                  Re-auth Google
+                                </Button>
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon-sm"
+                                  onClick={() => void handleRemoveUser(u)}
+                                  title="Permanently remove user & all their invoices"
+                                  className="h-7 w-7 text-[#96938A] hover:bg-[#F9EFEF] hover:text-[#B54545]"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </Button>
+                              </div>
+                            )}
                           </td>
                         </tr>
                       );

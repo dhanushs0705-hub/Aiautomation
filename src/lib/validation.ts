@@ -88,6 +88,7 @@ export const adminUpdateUserSchema = z.object({
     .optional(),
   plan_tier: z.enum(["lite", "pro", "max"]).optional(),
   credits_remaining: z.coerce.number().int().min(0).max(100000).optional(),
+  reset_to_google: z.boolean().optional(),
   note: z.string().max(400).optional(),
 });
 

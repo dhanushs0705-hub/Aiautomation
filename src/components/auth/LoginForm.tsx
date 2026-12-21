@@ -3,12 +3,19 @@
 import React, { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
-import { Loader2, ArrowRight, ShieldCheck, AlertCircle } from "lucide-react";
+import { Loader2, ArrowRight, ShieldCheck, AlertCircle, KeyRound, MailCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 export function LoginForm() {
   const router = useRouter();
@@ -20,6 +27,11 @@ export function LoginForm() {
   const [password, setPassword] = useState("");
   const [loadingGoogle, setLoadingGoogle] = useState(false);
   const [loadingLogin, setLoadingLogin] = useState(false);
+
+  const [forgotOpen, setForgotOpen] = useState(false);
+  const [forgotIdentifier, setForgotIdentifier] = useState("");
+  const [sendingReset, setSendingReset] = useState(false);
+  const [resetSent, setResetSent] = useState(false);
 
   async function handleGoogleSignIn() {
     if (
@@ -86,6 +98,33 @@ export function LoginForm() {
       toast.error("Network error while signing in.");
     } finally {
       setLoadingLogin(false);
+    }
+  }
+
+  async function handleForgotSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!forgotIdentifier.trim()) {
+      toast.error("Enter your username or Gmail address.");
+      return;
+    }
+    setSendingReset(true);
+    try {
+      const res = await fetch("/api/auth/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ identifier: forgotIdentifier.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error || "Unable to send reset link.");
+        return;
+      }
+      setResetSent(true);
+      toast.success("Password reset email sent if the account exists.");
+    } catch {
+      toast.error("Network error while requesting password reset.");
+    } finally {
+      setSendingReset(false);
     }
   }
 
@@ -187,7 +226,20 @@ export function LoginForm() {
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="login-password">Password</Label>
+          <div className="flex items-center justify-between">
+            <Label htmlFor="login-password">Password</Label>
+            <button
+              type="button"
+              onClick={() => {
+                setForgotIdentifier(username);
+                setResetSent(false);
+                setForgotOpen(true);
+              }}
+              className="text-[11px] font-medium text-[#D97757] hover:underline cursor-pointer"
+            >
+              Forgot password?
+            </button>
+          </div>
           <Input
             id="login-password"
             type="password"
@@ -212,6 +264,72 @@ export function LoginForm() {
           Sign in with Username &amp; Password
         </Button>
       </form>
+
+      {/* Forgot Password Dialog */}
+      <Dialog open={forgotOpen} onOpenChange={setForgotOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <KeyRound className="h-4 w-4 text-[#D97757]" />
+              Reset your Folio password
+            </DialogTitle>
+            <DialogDescription>
+              Enter your username or linked Gmail address. We&apos;ll send a
+              password reset link to your verified Gmail, or you can always
+              click <strong>Continue with Google</strong> directly.
+            </DialogDescription>
+          </DialogHeader>
+
+          {resetSent ? (
+            <div className="space-y-4 py-2">
+              <div className="flex items-start gap-2.5 rounded-xl border border-[#CEE0CF] bg-[#EFF5EF] p-3.5 text-xs text-[#3F6343]">
+                <MailCheck className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>
+                  If an active account matches{" "}
+                  <strong>{forgotIdentifier}</strong>, a password reset link
+                  has been sent to its linked Gmail inbox.
+                </span>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full"
+                onClick={() => setForgotOpen(false)}
+              >
+                Back to Sign In
+              </Button>
+            </div>
+          ) : (
+            <form onSubmit={handleForgotSubmit} className="space-y-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="forgot-identifier">Username or Gmail</Label>
+                <Input
+                  id="forgot-identifier"
+                  value={forgotIdentifier}
+                  onChange={(e) => setForgotIdentifier(e.target.value)}
+                  placeholder="alex.patel or alex@gmail.com"
+                  required
+                />
+              </div>
+              <div className="flex justify-end gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setForgotOpen(false)}
+                >
+                  Cancel
+                </Button>
+                <Button type="submit" disabled={sendingReset}>
+                  {sendingReset && (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  )}
+                  Send Reset Link
+                </Button>
+              </div>
+            </form>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 const PUBLIC_PATHS = new Set(["/login", "/auth/callback", "/account-suspended"]);
 const PUBLIC_API_PREFIXES = [
   "/api/auth/username-login",
+  "/api/auth/forgot-password",
   "/api/webhooks/whatsapp",
 ];
 

@@ -1,0 +1,154 @@
+export type UserRole = "user" | "owner";
+export type PlanTier = "lite" | "pro" | "max";
+export type InvoiceSource = "web_upload" | "whatsapp";
+export type ChatRole = "user" | "assistant" | "system";
+
+export type InvoiceCategory =
+  | "Food & Dining"
+  | "Stationery & Office"
+  | "Travel & Fuel"
+  | "Utilities & Bills"
+  | "Electronics & Software"
+  | "Healthcare"
+  | "Shopping"
+  | "Other";
+
+export interface Profile {
+  id: string;
+  email: string;
+  username: string | null;
+  full_name: string | null;
+  avatar_url: string | null;
+  whatsapp_number: string | null;
+  role: UserRole;
+  is_allowed: boolean;
+  onboarding_completed: boolean;
+  plan_tier?: PlanTier;
+  plan_selected?: boolean;
+  credits_limit?: number;
+  credits_remaining?: number;
+  storage_quota_bytes: number;
+  last_active_at: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface LineItem {
+  description: string;
+  qty: number;
+  unit_price: number;
+  total: number;
+}
+
+export interface Invoice {
+  id: string;
+  user_id: string;
+  md5_hash: string;
+  original_filename: string;
+  original_mime_type: string;
+  vendor_name: string;
+  invoice_number: string | null;
+  invoice_date: string; // YYYY-MM-DD
+  currency: string;
+  subtotal: number;
+  tax_amount: number;
+  total_amount: number;
+  category: InvoiceCategory;
+  line_items: LineItem[];
+  executive_summary: string;
+  confidence_score: number;
+  raw_extracted_text: string | null;
+  pdf_storage_path: string;
+  file_size_bytes: number;
+  source: InvoiceSource;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ChatSession {
+  id: string;
+  user_id: string;
+  title: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ToolCallRecord {
+  tool: string;
+  args: Record<string, unknown>;
+  result_count?: number;
+  summary?: string;
+}
+
+export interface ChatMessage {
+  id: string;
+  session_id: string;
+  user_id: string;
+  role: ChatRole;
+  content: string;
+  invoice_ids: string[];
+  tool_calls: ToolCallRecord[];
+  tokens_used: number;
+  created_at: string;
+}
+
+export interface AdminUserMetric {
+  id: string;
+  email: string;
+  username: string | null;
+  full_name: string | null;
+  whatsapp_number: string | null;
+  role: UserRole;
+  is_allowed: boolean;
+  onboarding_completed: boolean;
+  plan_tier: PlanTier;
+  plan_selected: boolean;
+  credits_limit: number;
+  credits_remaining: number;
+  storage_quota_bytes: number;
+  created_at: string;
+  last_active_at: string;
+  is_online: boolean;
+  invoice_count: number;
+  storage_used_bytes: number;
+  ai_calls_count: number;
+  ai_tokens_used: number;
+}
+
+export interface PlatformTelemetry {
+  total_users: number;
+  active_now_users: number;
+  active_users_7d: number;
+  total_invoices: number;
+  total_storage_bytes: number;
+  total_ai_tokens: number;
+  total_ai_calls: number;
+  total_credits_remaining: number;
+}
+
+export interface AdminAuditLog {
+  id: string;
+  actor_id: string;
+  target_user_id: string | null;
+  action: string;
+  previous_value: Record<string, unknown> | null;
+  new_value: Record<string, unknown> | null;
+  note: string | null;
+  created_at: string;
+  actor_email?: string;
+  target_email?: string;
+}
+
+export interface ExtractedInvoiceData {
+  vendor_name: string;
+  invoice_number: string | null;
+  invoice_date: string;
+  currency: string;
+  subtotal: number;
+  tax_amount: number;
+  total_amount: number;
+  category: InvoiceCategory;
+  line_items: LineItem[];
+  executive_summary: string;
+  confidence_score: number;
+}

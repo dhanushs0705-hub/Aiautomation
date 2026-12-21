@@ -1,0 +1,434 @@
+import { INVOICE_CATEGORIES } from "@/lib/constants";
+import { extractedInvoiceSchema } from "@/lib/validation";
+import {
+  getActiveAiProvider,
+  getGeminiModel,
+  getOpenAiModel,
+  type TokenUsage,
+} from "@/lib/ai/client";
+import { toIsoDate } from "@/lib/utils";
+import type { ExtractedInvoiceData, InvoiceCategory } from "@/types/database";
+
+const EXTRACTION_SYSTEM_PROMPT = `You are a precision financial document parser for Folio, an AI invoice & receipt archival workspace.
+Carefully inspect the provided invoice, bill, or messy WhatsApp forwarded receipt screenshot and return STRICT JSON matching this exact schema:
+{
+  "vendor_name": string (clean merchant or business name),
+  "invoice_number": string | null,
+  "invoice_date": "YYYY-MM-DD" (ISO date on receipt; default to today if genuinely absent),
+  "currency": string (3-letter ISO code; default "INR" for ₹ / Indian receipts, auto-detect USD/EUR/GBP/etc.),
+  "subtotal": number,
+  "tax_amount": number (sum of GST/CGST/SGST/VAT/tax),
+  "total_amount": number (final payable amount),
+  "category": MUST be one of EXACTLY: ${INVOICE_CATEGORIES.map((c) => `"${c}"`).join(", ")},
+  "line_items": [
+    { "description": string, "qty": number, "unit_price": number, "total": number }
+  ],
+  "executive_summary": string (2-3 crisp human-readable sentences summarizing: (1) who the vendor is and what the purchase is related to, (2) how many line items / total units are included with notable item examples, and (3) the total amount paid including tax/GST and any relevant billing/recipient note),
+  "confidence_score": number between 0.0 and 1.0
+}
+Rules:
+- Never output markdown fences or commentary—only valid JSON.
+- Ensure subtotal + tax_amount roughly matches total_amount; if only total is shown, set subtotal = total_amount and tax_amount = 0.
+- For Indian receipts mentioning Swiggy, Zomato, Zepto, Blinkit, cafe, restaurant -> "Food & Dining".
+- For notebooks, pens, printing, paper, office supplies -> "Stationery & Office".
+- For Uber, Ola, Rapido, petrol, diesel, IRCTC, flights, tolls -> "Travel & Fuel".`;
+
+function inferCategoryFromText(text: string): InvoiceCategory {
+  const t = text.toLowerCase();
+  if (/swiggy|zomato|restaurant|cafe|coffee|biryani|pizza|food|dining|blinkit|zepto|bakery/.test(t)) {
+    return "Food & Dining";
+  }
+  if (/stationery|pen|paper|notebook|print|xerox|stapler|office|toner|ink/.test(t)) {
+    return "Stationery & Office";
+  }
+  if (/uber|ola|rapido|fuel|petrol|diesel|flight|indigo|airlines|train|irctc|metro|toll|hotel/.test(t)) {
+    return "Travel & Fuel";
+  }
+  if (/electricity|water|broadband|jio|airtel|internet|gas|utility|recharge|bill/.test(t)) {
+    return "Utilities & Bills";
+  }
+  if (/apple|amazon aws|google cloud|software|saas|laptop|mouse|keyboard|electronics|github|openai|vercel/.test(t)) {
+    return "Electronics & Software";
+  }
+  if (/pharmacy|apollo|hospital|clinic|medicine|doctor|lab|diagnostic|health/.test(t)) {
+    return "Healthcare";
+  }
+  if (/amazon|flipkart|myntra|ajio|mall|store|apparel|shoes|shopping/.test(t)) {
+    return "Shopping";
+  }
+  return "Other";
+}
+
+function heuristicFallbackExtract(
+  rawText: string,
+  filename: string
+): { data: ExtractedInvoiceData; usage: TokenUsage } {
+  const cleanName = filename
+    .replace(/\.[^.]+$/, "")
+    .replace(/[_-]+/g, " ")
+    .trim();
+
+  // Prefer currency-prefixed amounts (₹, Rs., INR, $, €, £) so quantities like "73" are never mistaken for totals
+  const currencyAmountRegex =
+    /(?:₹|Rs\.?|INR|\$|€|£)\s*([\d,]+(?:\.\d{1,2})?)/gi;
+
+  const lines = rawText.split("\n").map((l) => l.trim()).filter(Boolean);
+  let totalAmount = 0;
+  let taxAmount = 0;
+
+  // 1. Check lines containing "total" / "grand total" / "amount payable" for currency amounts
+  const totalLines = lines.filter((l) =>
+    /\b(grand\s*total|total\s*payable|amount\s*paid|net\s*amount|total)\b/i.test(l)
+  );
+  for (let i = totalLines.length - 1; i >= 0; i--) {
+    const matches = Array.from(totalLines[i].matchAll(currencyAmountRegex))
+      .map((m) => parseFloat(m[1].replace(/,/g, "")))
+      .filter((n) => Number.isFinite(n) && n > 0);
+    if (matches.length > 0) {
+      totalAmount = Math.max(...matches);
+      if (matches.length >= 2) {
+        const sorted = [...matches].sort((a, b) => a - b);
+        taxAmount = sorted[sorted.length - 2];
+      }
+      break;
+    }
+  }
+
+  // 2. Fallback: scan entire document for currency-prefixed amounts
+  if (totalAmount === 0) {
+    const allCurrencyMatches = Array.from(rawText.matchAll(currencyAmountRegex))
+      .map((m) => parseFloat(m[1].replace(/,/g, "")))
+      .filter((n) => Number.isFinite(n) && n > 0);
+    if (allCurrencyMatches.length > 0) {
+      totalAmount = Math.max(...allCurrencyMatches);
+    }
+  }
+
+  // 3. Last resort: explicit labeled decimal amount (must have decimal or colon/currency label)
+  if (totalAmount === 0) {
+    const amountMatch = rawText.match(
+      /(?:grand\s*total|total\s*payable|amount\s*paid)\s*[:=\-]*\s*([\d,]+\.\d{1,2})/i
+    );
+    totalAmount = amountMatch
+      ? parseFloat(amountMatch[1].replace(/,/g, "")) || 0
+      : 0;
+  }
+
+  const subtotalAmount =
+    taxAmount > 0 && totalAmount > taxAmount
+      ? Number((totalAmount - taxAmount).toFixed(2))
+      : totalAmount;
+
+  const invMatch = rawText.match(
+    /(?:invoice\s*(?:no|number|#)?\.?|inv\s*(?:no|#)?)\s*[:\-]?\s*([A-Z0-9][A-Z0-9\-\/]{2,30})/i
+  );
+
+  const dateMatch = rawText.match(
+    /\b(\d{4}-\d{2}-\d{2}|\d{2}[\/\-]\d{2}[\/\-]\d{4})\b/
+  );
+  let isoDate = new Date().toISOString().slice(0, 10);
+  if (dateMatch) {
+    const raw = dateMatch[1];
+    if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+      isoDate = raw;
+    } else {
+      const parts = raw.split(/[\/\-]/);
+      if (parts.length === 3) {
+        isoDate = `${parts[2]}-${parts[1]}-${parts[0]}`;
+      }
+    }
+  }
+
+  const currency = /₹|Rs\.?|INR/i.test(rawText)
+    ? "INR"
+    : /\$|USD/i.test(rawText)
+      ? "USD"
+      : /€|EUR/i.test(rawText)
+        ? "EUR"
+        : /£|GBP/i.test(rawText)
+          ? "GBP"
+          : "INR";
+
+  const category = inferCategoryFromText(`${filename} ${rawText}`);
+  const vendorName = (
+    lines.find(
+      (l) =>
+        l.length > 2 &&
+        l.length < 60 &&
+        !/^(tax\s*invoice|invoice|bill\s*to|receipt|gstin|date|page\s*\d)/i.test(l)
+    ) ||
+    cleanName ||
+    "Uploaded Receipt"
+  ).slice(0, 80);
+
+  // Detect numbered line items from table text (e.g. "1 Taski R6 - 5 ltr ...")
+  const detectedItems: Array<{
+    description: string;
+    qty: number;
+    unit_price: number;
+    total: number;
+  }> = [];
+  for (const line of lines) {
+    const m = line.match(
+      /^(\d{1,3})\s+([A-Za-z][A-Za-z0-9\s\-_./&()]{2,55}?)(?:\s+\d{4,8})?\s+(\d+(?:\.\d+)?)\s+(?:[A-Za-z]+)?\s*(?:₹|Rs\.?)?\s*([\d,]+(?:\.\d{1,2})?)/
+    );
+    if (m) {
+      const desc = m[2].trim();
+      const qty = parseFloat(m[3]) || 1;
+      const amtMatches = Array.from(line.matchAll(currencyAmountRegex)).map((x) =>
+        parseFloat(x[1].replace(/,/g, ""))
+      );
+      const lineTotal =
+        amtMatches.length > 0 ? amtMatches[amtMatches.length - 1] : 0;
+      const unitPrice =
+        amtMatches.length > 0
+          ? amtMatches[0]
+          : qty > 0 && lineTotal > 0
+            ? Number((lineTotal / qty).toFixed(2))
+            : 0;
+      if (!/^(total|subtotal|gst|tax|amount|item)/i.test(desc)) {
+        detectedItems.push({
+          description: desc,
+          qty,
+          unit_price: unitPrice,
+          total: lineTotal,
+        });
+      }
+    }
+  }
+
+  const itemCount = detectedItems.length;
+  const totalUnits = detectedItems.reduce((s, it) => s + it.qty, 0);
+  const sampleNames = detectedItems
+    .slice(0, 3)
+    .map((it) => it.description)
+    .join(", ");
+
+  const gstinMatch = rawText.match(/\b(\d{2}[A-Z]{5}\d{4}[A-Z]\d[A-Z\d]Z[A-Z\d])\b/);
+  const sym =
+    currency === "INR"
+      ? "₹"
+      : currency === "USD"
+        ? "$"
+        : currency === "EUR"
+          ? "€"
+          : currency === "GBP"
+            ? "£"
+            : `${currency} `;
+
+  const summaryParts: string[] = [
+    `Invoice${invMatch ? ` #${invMatch[1]}` : ""} from ${vendorName} dated ${toIsoDate(isoDate)} for ${category}.`,
+  ];
+  if (itemCount > 0) {
+    summaryParts.push(
+      `Includes ${itemCount} line item${itemCount === 1 ? "" : "s"} (${totalUnits} total unit${totalUnits === 1 ? "" : "s"})${sampleNames ? ` such as ${sampleNames}` : ""}.`
+    );
+  }
+  if (totalAmount > 0) {
+    const taxNote =
+      taxAmount > 0
+        ? ` (Subtotal ${sym}${subtotalAmount.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} + Tax ${sym}${taxAmount.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })})`
+        : "";
+    summaryParts.push(
+      `Total amount paid is ${sym}${totalAmount.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}${taxNote}.`
+    );
+  }
+  if (gstinMatch) {
+    summaryParts.push(`Vendor/Buyer GSTIN: ${gstinMatch[1]}.`);
+  }
+
+  return {
+    data: {
+      vendor_name: vendorName,
+      invoice_number: invMatch ? invMatch[1] : null,
+      invoice_date: toIsoDate(isoDate),
+      currency,
+      subtotal: subtotalAmount,
+      tax_amount: taxAmount,
+      total_amount: totalAmount,
+      category,
+      line_items:
+        detectedItems.length > 0
+          ? detectedItems
+          : totalAmount > 0
+            ? [
+                {
+                  description: `${vendorName} (${category})`,
+                  qty: 1,
+                  unit_price: totalAmount,
+                  total: totalAmount,
+                },
+              ]
+            : [],
+      executive_summary: summaryParts.join(" "),
+      confidence_score: rawText.length > 30 ? 0.72 : 0.45,
+    },
+    usage: {
+      promptTokens: 0,
+      completionTokens: 0,
+      totalTokens: 0,
+      provider: "heuristic",
+      model: "regex-fallback",
+    },
+  };
+}
+
+function parseJsonObject(text: string): unknown {
+  const trimmed = text.trim();
+  const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  const candidate = fenced ? fenced[1].trim() : trimmed;
+  try {
+    return JSON.parse(candidate);
+  } catch {
+    const start = candidate.indexOf("{");
+    const end = candidate.lastIndexOf("}");
+    if (start !== -1 && end > start) {
+      return JSON.parse(candidate.slice(start, end + 1));
+    }
+    throw new Error("LLM did not return valid JSON.");
+  }
+}
+
+export interface ExtractInvoiceInput {
+  buffer: Buffer;
+  mimeType: string;
+  filename: string;
+  extractedText: string;
+}
+
+export async function extractInvoiceStructured(
+  input: ExtractInvoiceInput
+): Promise<{ data: ExtractedInvoiceData; usage: TokenUsage }> {
+  const provider = getActiveAiProvider();
+  if (!provider) {
+    return heuristicFallbackExtract(input.extractedText, input.filename);
+  }
+
+  const today = new Date().toISOString().slice(0, 10);
+  const isImage = input.mimeType.startsWith("image/");
+  const isPdf = input.mimeType === "application/pdf";
+
+  const userPrompt = [
+    `Today's date: ${today}`,
+    `Filename: ${input.filename}`,
+    `MIME type: ${input.mimeType}`,
+    input.extractedText
+      ? `\nExtracted raw text from document:\n${input.extractedText.slice(0, 14000)}`
+      : "",
+    "\nExtract all invoice fields into strict JSON.",
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  try {
+    if (provider === "gemini") {
+      const model = getGeminiModel();
+      const apiKey = process.env.GEMINI_API_KEY!;
+      const parts: Array<Record<string, unknown>> = [{ text: `${EXTRACTION_SYSTEM_PROMPT}\n\n${userPrompt}` }];
+
+      if (isImage || isPdf) {
+        parts.push({
+          inline_data: {
+            mime_type: input.mimeType,
+            data: input.buffer.toString("base64"),
+          },
+        });
+      }
+
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts }],
+            generationConfig: {
+              temperature: 0.1,
+              responseMimeType: "application/json",
+            },
+          }),
+        }
+      );
+
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`Gemini API ${res.status}: ${errText.slice(0, 300)}`);
+      }
+
+      const json = await res.json();
+      const textOut =
+        json?.candidates?.[0]?.content?.parts?.[0]?.text ?? "{}";
+      const parsedRaw = parseJsonObject(textOut);
+      const validated = extractedInvoiceSchema.parse(parsedRaw);
+
+      return {
+        data: validated as ExtractedInvoiceData,
+        usage: {
+          promptTokens: json?.usageMetadata?.promptTokenCount ?? 0,
+          completionTokens: json?.usageMetadata?.candidatesTokenCount ?? 0,
+          totalTokens: json?.usageMetadata?.totalTokenCount ?? 0,
+          provider: "gemini",
+          model,
+        },
+      };
+    }
+
+    // OpenAI multimodal extraction
+    const model = getOpenAiModel();
+    const apiKey = process.env.OPENAI_API_KEY!;
+    const content: Array<Record<string, unknown>> = [
+      { type: "text", text: userPrompt },
+    ];
+
+    if (isImage) {
+      content.push({
+        type: "image_url",
+        image_url: {
+          url: `data:${input.mimeType};base64,${input.buffer.toString("base64")}`,
+          detail: "high",
+        },
+      });
+    }
+
+    const res = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model,
+        temperature: 0.1,
+        response_format: { type: "json_object" },
+        messages: [
+          { role: "system", content: EXTRACTION_SYSTEM_PROMPT },
+          { role: "user", content },
+        ],
+      }),
+    });
+
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(`OpenAI API ${res.status}: ${errText.slice(0, 300)}`);
+    }
+
+    const json = await res.json();
+    const textOut = json?.choices?.[0]?.message?.content ?? "{}";
+    const parsedRaw = parseJsonObject(textOut);
+    const validated = extractedInvoiceSchema.parse(parsedRaw);
+
+    return {
+      data: validated as ExtractedInvoiceData,
+      usage: {
+        promptTokens: json?.usage?.prompt_tokens ?? 0,
+        completionTokens: json?.usage?.completion_tokens ?? 0,
+        totalTokens: json?.usage?.total_tokens ?? 0,
+        provider: "openai",
+        model,
+      },
+    };
+  } catch (err) {
+    console.error("[extractInvoiceStructured] Falling back to heuristic:", err);
+    return heuristicFallbackExtract(input.extractedText, input.filename);
+  }
+}

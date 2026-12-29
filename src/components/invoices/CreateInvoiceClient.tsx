@@ -43,6 +43,7 @@ import type {
 interface CreateInvoiceClientProps {
   initialBusiness: BusinessSnapshot;
   initialInvoices: CreatedInvoice[];
+  initialEditInvoice?: CreatedInvoice | null;
   nextInvoiceNumber: string;
 }
 
@@ -51,6 +52,7 @@ const MAX_RECORD_SECONDS = 60;
 export function CreateInvoiceClient({
   initialBusiness,
   initialInvoices,
+  initialEditInvoice = null,
   nextInvoiceNumber: initialNextNum,
 }: CreateInvoiceClientProps) {
   // Business Settings
@@ -67,27 +69,47 @@ export function CreateInvoiceClient({
   const [seconds, setSeconds] = useState(0);
   const [parsing, setParsing] = useState(false);
   const [fallbackText, setFallbackText] = useState("");
-  const [transcript, setTranscript] = useState("");
+  const [transcript, setTranscript] = useState(
+    initialEditInvoice?.transcript || ""
+  );
 
   // Invoice Draft Form State
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [invoiceNumber, setInvoiceNumber] = useState(initialNextNum);
-  const [invoiceDate, setInvoiceDate] = useState(
-    new Date().toISOString().slice(0, 10)
+  const [editingId, setEditingId] = useState<string | null>(
+    initialEditInvoice?.id || null
   );
-  const [customer, setCustomer] = useState("");
-  const [customerPhone, setCustomerPhone] = useState("");
-  const [items, setItems] = useState<VoiceDraftItem[]>([]);
-  const [gstPercent, setGstPercent] = useState<string>("0");
-  const [notes, setNotes] = useState("");
-  const [status, setStatus] = useState<CreatedInvoiceStatus>("unpaid");
+  const [invoiceNumber, setInvoiceNumber] = useState(
+    initialEditInvoice?.invoice_number || initialNextNum
+  );
+  const [invoiceDate, setInvoiceDate] = useState(
+    initialEditInvoice?.invoice_date || new Date().toISOString().slice(0, 10)
+  );
+  const [customer, setCustomer] = useState(initialEditInvoice?.customer || "");
+  const [customerPhone, setCustomerPhone] = useState(
+    initialEditInvoice?.customer_phone || ""
+  );
+  const [items, setItems] = useState<VoiceDraftItem[]>(
+    initialEditInvoice
+      ? initialEditInvoice.items.map((it) => ({
+          name: it.name,
+          qty: it.qty,
+          unit_price: it.unit_price,
+        }))
+      : []
+  );
+  const [gstPercent, setGstPercent] = useState<string>(
+    initialEditInvoice ? String(initialEditInvoice.gst_percent) : "0"
+  );
+  const [notes, setNotes] = useState(initialEditInvoice?.notes || "");
+  const [status, setStatus] = useState<CreatedInvoiceStatus>(
+    initialEditInvoice?.status || "unpaid"
+  );
   const [savingInvoice, setSavingInvoice] = useState(false);
 
   // Saved History
   const [history, setHistory] = useState<CreatedInvoice[]>(initialInvoices);
   const [historySearch, setHistorySearch] = useState("");
   const [lastSavedInvoice, setLastSavedInvoice] =
-    useState<CreatedInvoice | null>(null);
+    useState<CreatedInvoice | null>(initialEditInvoice);
 
   const computed = useMemo(() => {
     const gstNum = parseFloat(gstPercent);

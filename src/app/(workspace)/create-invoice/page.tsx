@@ -6,8 +6,13 @@ import type { CreatedInvoice } from "@/types/database";
 
 export const dynamic = "force-dynamic";
 
-export default async function CreateInvoicePage() {
+export default async function CreateInvoicePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ edit?: string }>;
+}) {
   const { userId, profile } = await requirePageAuth();
+  const { edit } = await searchParams;
   const supabase = await createServerSupabaseClient();
 
   const { data } = await supabase
@@ -18,6 +23,10 @@ export default async function CreateInvoicePage() {
     .limit(100);
 
   const invoices = (data ?? []) as CreatedInvoice[];
+  const initialEditInvoice = edit
+    ? invoices.find((inv) => inv.id === edit) ?? null
+    : null;
+
   const maxNum = invoices.reduce((max, inv) => {
     const m = String(inv.invoice_number || "").match(/(\d+)$/);
     const n = m ? parseInt(m[1], 10) : 0;
@@ -33,6 +42,7 @@ export default async function CreateInvoicePage() {
         business_gstin: profile.business_gstin || null,
       }}
       initialInvoices={invoices}
+      initialEditInvoice={initialEditInvoice}
       nextInvoiceNumber={`INV-${String(maxNum + 1).padStart(4, "0")}`}
     />
   );

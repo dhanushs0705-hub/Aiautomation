@@ -8,6 +8,7 @@ export const runtime = "nodejs";
 const pdfBuilderSchema = z.object({
   title: z.string().min(1).max(160).default("Custom Document"),
   subtitle: z.string().max(200).optional().default(""),
+  transactionType: z.enum(["BOUGHT", "SOLD", ""]).optional().default(""),
   companyName: z.string().max(160).optional().default(""),
   customerName: z.string().max(160).optional().default(""),
   documentNumber: z.string().max(80).optional().default(""),
@@ -111,7 +112,15 @@ export async function POST(request: NextRequest) {
     }
 
     // Meta block
+    const txLabel =
+      d.transactionType === "BOUGHT"
+        ? "Bought by Company (Purchase)"
+        : d.transactionType === "SOLD"
+          ? "Sold by Company (Sale)"
+          : null;
+
     const metaParts = [
+      txLabel ? `Status: ${txLabel}` : null,
       d.companyName ? `From: ${d.companyName}` : null,
       d.customerName ? `To: ${d.customerName}` : null,
       d.documentDate ? `Date: ${d.documentDate}` : null,

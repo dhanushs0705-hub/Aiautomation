@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   Plus,
@@ -11,16 +11,40 @@ import {
   Columns,
   Rows,
   Loader2,
+  Upload,
+  ArrowDownLeft,
+  ArrowUpRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-export function PdfBuilderClient() {
+interface VaultInvoiceOption {
+  id: string;
+  vendor_name: string;
+  invoice_number: string | null;
+  invoice_date: string;
+  total_amount: number;
+  currency: string;
+}
+
+export function PdfBuilderClient({
+  vaultInvoices = [],
+}: {
+  vaultInvoices?: VaultInvoiceOption[];
+}) {
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [title, setTitle] = useState("Tax Invoice / Custom Sheet");
   const [subtitle, setSubtitle] = useState("Generated with Folio PDF Builder");
+  const [transactionType, setTransactionType] = useState<"BOUGHT" | "SOLD" | "">(
+    ""
+  );
+  const [detectionReason, setDetectionReason] = useState<string>("");
+  const [analyzing, setAnalyzing] = useState(false);
+  const [selectedVaultId, setSelectedVaultId] = useState("");
   const [companyName, setCompanyName] = useState("My Business");
   const [customerName, setCustomerName] = useState("Client Name");
   const [documentNumber, setDocumentNumber] = useState("INV-2026-001");
@@ -83,6 +107,83 @@ export function PdfBuilderClient() {
     );
   }
 
+  function applyAnalyzedInvoice(data: any) {
+    if (data.transactionType) setTransactionType(data.transactionType);
+    if (data.reason) setDetectionReason(data.reason);
+    if (data.title) setTitle(data.title);
+    if (data.subtitle) setSubtitle(data.subtitle);
+    if (data.companyName !== undefined) setCompanyName(data.companyName);
+    if (data.customerName !== undefined) setCustomerName(data.customerName);
+    if (data.documentNumber !== undefined) setDocumentNumber(data.documentNumber);
+    if (data.documentDate) setDocumentDate(data.documentDate);
+    if (data.currencySymbol) setCurrencySymbol(data.currencySymbol);
+    if (data.taxRatePct !== undefined) setTaxRatePct(String(data.taxRatePct));
+    if (Array.isArray(data.columns) && data.columns.length > 0) {
+      setColumns(data.columns);
+    }
+    if (Array.isArray(data.rows)) {
+      setRows(data.rows);
+    }
+    if (typeof data.amountColumnIndex === "number") {
+      setAmountColumnIndex(data.amountColumnIndex);
+    }
+  }
+
+  async function handleAnalyzeVaultInvoice(invoiceId: string) {
+    setSelectedVaultId(invoiceId);
+    if (!invoiceId) return;
+    setAnalyzing(true);
+    try {
+      const res = await fetch("/api/pdf-builder/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ invoiceId }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error || "Could not analyze invoice.");
+        return;
+      }
+      applyAnalyzedInvoice(data);
+      toast.success(
+        data.transactionType === "SOLD"
+          ? "Detected: Sold by Company"
+          : "Detected: Bought by Company"
+      );
+    } catch {
+      toast.error("Network error while analyzing invoice.");
+    } finally {
+      setAnalyzing(false);
+    }
+  }
+
+  async function handleAnalyzeUploadedFile(file: File) {
+    setAnalyzing(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch("/api/pdf-builder/analyze", {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error || "Could not analyze uploaded invoice.");
+        return;
+      }
+      applyAnalyzedInvoice(data);
+      toast.success(
+        data.transactionType === "SOLD"
+          ? "Detected: Sold by Company"
+          : "Detected: Bought by Company"
+      );
+    } catch {
+      toast.error("Network error while analyzing file.");
+    } finally {
+      setAnalyzing(false);
+    }
+  }
+
   async function generatePdf(download = false) {
     setGenerating(true);
     try {
@@ -92,6 +193,7 @@ export function PdfBuilderClient() {
         body: JSON.stringify({
           title,
           subtitle,
+          transactionType,
           companyName,
           customerName,
           documentNumber,
@@ -176,13 +278,92 @@ export function PdfBuilderClient() {
         {/* Editor Pane */}
         <div className="space-y-4 lg:col-span-7">
           <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-sm">
-                <FilePlus2 className="h-4 w-4 text-[#D97757]" />
-                Document Header &amp; Tax Settings
-              </CardTitle>
+            <CardHeader className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <CardTitle className="flex items-center gap-2 text-sm">
+                  <FilePlus2 className="h-4 w-4 text-[#D97757]" />
+                  Document Header &amp; Tax Settings
+                </CardTitle>
+                {transactionType === "BOUGHT" && (
+                  <Badge variant="neutral" className="border-[#CFDCE6] bg-[#EEF3F7] text-[#3F5D78]">
+                    <ArrowDownLeft className="h-3 w-3" />
+                    Bought by Company (Purchase)
+                  </Badge>
+                )}
+                {transactionType === "SOLD" && (
+                  <Badge variant="default">
+                    <ArrowUpRight className="h-3 w-3" />
+                    Sold by Company (Sale)
+                  </Badge>
+                )}
+              </div>
+
+              {/* Analyze Uploaded Invoice -> Detect Bought vs Sold */}
+              <div className="rounded-xl border border-[#E5E4DF] bg-[#FAF9F5] p-3 space-y-2">
+                <p className="text-[11px] font-semibold text-[#1A1915]">
+                  Import &amp; Detect Bought vs Sold from an Invoice
+                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <select
+                    value={selectedVaultId}
+                    onChange={(e) => void handleAnalyzeVaultInvoice(e.target.value)}
+                    disabled={analyzing}
+                    className="h-8 min-w-[200px] flex-1 rounded-lg border border-[#E5E4DF] bg-white px-2.5 text-xs"
+                  >
+                    <option value="">Select an invoice from your Vault...</option>
+                    {vaultInvoices.map((inv) => (
+                      <option key={inv.id} value={inv.id}>
+                        {inv.vendor_name} · {inv.invoice_date} ({inv.currency}{" "}
+                        {inv.total_amount})
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept=".pdf,.jpg,.jpeg,.png,.webp,.docx,.xlsx,.txt"
+                    className="hidden"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) void handleAnalyzeUploadedFile(f);
+                      e.target.value = "";
+                    }}
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={analyzing}
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    {analyzing ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Upload className="h-3.5 w-3.5" />
+                    )}
+                    Upload Invoice
+                  </Button>
+                </div>
+                {detectionReason && (
+                  <p className="text-[11px] text-[#57544D]">{detectionReason}</p>
+                )}
+              </div>
             </CardHeader>
             <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="space-y-1 sm:col-span-2">
+                <Label>Transaction Type (Bought vs Sold)</Label>
+                <select
+                  value={transactionType}
+                  onChange={(e) =>
+                    setTransactionType(e.target.value as "BOUGHT" | "SOLD" | "")
+                  }
+                  className="flex h-9 w-full rounded-lg border border-[#E5E4DF] bg-white px-3 text-sm text-[#1A1915]"
+                >
+                  <option value="">Not specified</option>
+                  <option value="BOUGHT">Bought by Company (Purchase / Expense)</option>
+                  <option value="SOLD">Sold by Company (Sales Invoice)</option>
+                </select>
+              </div>
               <div className="space-y-1">
                 <Label>Document Title</Label>
                 <Input

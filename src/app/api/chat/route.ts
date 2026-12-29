@@ -220,25 +220,25 @@ export async function POST(request: NextRequest) {
       sessionId = newSession.id;
     }
 
-    // Load recent conversation history
-    const { data: historyRows } = await supabase
-      .from("chat_messages")
-      .select("role, content")
-      .eq("session_id", sessionId)
-      .eq("user_id", context.userId)
-      .order("created_at", { ascending: true })
-      .limit(12);
-
-    // Save user message
-    await supabase.from("chat_messages").insert({
-      session_id: sessionId,
-      user_id: context.userId,
-      role: "user",
-      content: message,
-      invoice_ids: [],
-      tool_calls: [],
-      tokens_used: 0,
-    });
+    // Load recent conversation history and save user message in parallel
+    const [{ data: historyRows }] = await Promise.all([
+      supabase
+        .from("chat_messages")
+        .select("role, content")
+        .eq("session_id", sessionId)
+        .eq("user_id", context.userId)
+        .order("created_at", { ascending: true })
+        .limit(12),
+      supabase.from("chat_messages").insert({
+        session_id: sessionId,
+        user_id: context.userId,
+        role: "user",
+        content: message,
+        invoice_ids: [],
+        tool_calls: [],
+        tokens_used: 0,
+      }),
+    ]);
 
     const todayIso = new Date().toISOString().slice(0, 10);
     const systemPrompt = buildSystemPrompt(todayIso);
@@ -286,6 +286,7 @@ export async function POST(request: NextRequest) {
               {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
+                signal: AbortSignal.timeout(12_000),
                 body: JSON.stringify({
                   systemInstruction: { parts: [{ text: systemPrompt }] },
                   contents,
@@ -333,20 +334,21 @@ export async function POST(request: NextRequest) {
           }
 
           contents.push({ role: "model", parts });
-          const fnResponses: Array<Record<string, unknown>> = [];
-          for (const callPart of fnCalls) {
-            const fc = callPart.functionCall as {
-              name: string;
-              args?: Record<string, unknown>;
-            };
-            const toolResult = await executeChatTool(fc.name, fc.args ?? {}, ctx);
-            fnResponses.push({
-              functionResponse: {
-                name: fc.name,
-                response: { result: toolResult },
-              },
-            });
-          }
+          const fnResponses = await Promise.all(
+            fnCalls.map(async (callPart) => {
+              const fc = callPart.functionCall as {
+                name: string;
+                args?: Record<string, unknown>;
+              };
+              const toolResult = await executeChatTool(fc.name, fc.args ?? {}, ctx);
+              return {
+                functionResponse: {
+                  name: fc.name,
+                  response: { result: toolResult },
+                },
+              };
+            })
+          );
           contents.push({ role: "user", parts: fnResponses });
         }
       } catch (geminiErr) {

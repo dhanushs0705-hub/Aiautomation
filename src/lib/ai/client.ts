@@ -14,8 +14,12 @@ export function getActiveAiProvider(): AiProvider | null {
 
 export function getGeminiModel(): string {
   const configured = (process.env.GEMINI_MODEL || "").trim();
-  if (!configured || configured === "gemini-2.0-flash") {
-    return "gemini-3.8-flash";
+  if (
+    !configured ||
+    configured === "gemini-2.0-flash" ||
+    configured === "gemini-3.8-flash"
+  ) {
+    return "gemini-2.5-flash";
   }
   return configured;
 }

@@ -94,6 +94,19 @@ export async function middleware(request: NextRequest) {
     return response;
   }
 
+  // Only query profiles in middleware for auth/gate/admin routes;
+  // regular workspace pages & API routes enforce is_allowed/onboarding via cached requirePageAuth/requireApiAuth.
+  const needsMiddlewareProfileCheck =
+    pathname === "/login" ||
+    pathname === "/onboarding" ||
+    pathname === "/account-suspended" ||
+    pathname.startsWith("/admin") ||
+    pathname.startsWith("/api/admin");
+
+  if (!needsMiddlewareProfileCheck) {
+    return response;
+  }
+
   // Fetch profile access gate fields (is_allowed, onboarding_completed, role)
   const { data: profile } = await supabase
     .from("profiles")

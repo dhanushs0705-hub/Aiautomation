@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { NextResponse } from "next/server";
 import { redirect } from "next/navigation";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
@@ -14,10 +15,10 @@ export interface AuthContext {
  * Fetches the authenticated user and profile, enforcing `is_allowed` and
  * updating `last_active_at` (throttled silently).
  */
-export async function getCurrentAuthContext(): Promise<{
+export const getCurrentAuthContext = cache(async (): Promise<{
   context: AuthContext | null;
   reason?: "unauthenticated" | "suspended" | "needs_onboarding";
-}> {
+}> => {
   const supabase = await createServerSupabaseClient();
   const {
     data: { user },
@@ -101,7 +102,7 @@ export async function getCurrentAuthContext(): Promise<{
       profile: resolvedProfile,
     },
   };
-}
+});
 
 /**
  * For protected Server Component pages.

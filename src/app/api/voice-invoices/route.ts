@@ -5,6 +5,7 @@ import {
   calculateInvoiceTotals,
   saveCreatedInvoiceSchema,
 } from "@/lib/voice-invoice-calc";
+import { rupeesToPaise } from "@/lib/ledger-calc";
 import type { CreatedInvoice } from "@/types/database";
 
 async function getNextInvoiceNumber(
@@ -118,6 +119,66 @@ export async function POST(request: NextRequest) {
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+
+    // Auto-add confirmed invoice as a customer receivable in Ledger (idempotent)
+    if (data && computed.total_amount > 0) {
+      try {
+        const { data: existingParty } = await supabase
+          .from("ledger_parties")
+          .select("id")
+          .eq("user_id", context.userId)
+          .eq("is_archived", false)
+          .ilike("name", data.customer)
+          .limit(1)
+          .maybeSingle();
+
+        let partyId = existingParty?.id ?? null;
+        if (!partyId) {
+          const { data: createdParty } = await supabase
+            .from("ledger_parties")
+            .insert({
+              user_id: context.userId,
+              type: "customer",
+              name: data.customer,
+              phone: data.customer_phone || null,
+            })
+            .select("id")
+            .single();
+          partyId = createdParty?.id ?? null;
+        }
+
+        if (partyId) {
+          const totalPaise = rupeesToPaise(computed.total_amount);
+          await supabase.from("ledger_entries").insert({
+            user_id: context.userId,
+            party_id: partyId,
+            direction: "you_gave",
+            amount_paise: totalPaise,
+            entry_date: data.invoice_date,
+            payment_mode: "credit",
+            note: `Invoice ${data.invoice_number}`,
+            linked_created_invoice_id: data.id,
+            entry_kind: "invoice_charge",
+          });
+
+          if (data.status === "paid") {
+            await supabase.from("ledger_entries").insert({
+              user_id: context.userId,
+              party_id: partyId,
+              direction: "you_got",
+              amount_paise: totalPaise,
+              entry_date: data.invoice_date,
+              payment_mode: "cash",
+              note: `Paid Invoice ${data.invoice_number}`,
+              linked_created_invoice_id: data.id,
+              entry_kind: "invoice_payment",
+            });
+          }
+        }
+      } catch {
+        // Non-blocking if migration 0006 hasn't been run yet
+      }
     }
 
     return NextResponse.json({ invoice: data }, { status: 201 });

@@ -32,6 +32,7 @@ export interface Profile {
   business_address?: string | null;
   business_phone?: string | null;
   business_gstin?: string | null;
+  business_upi_id?: string | null;
   storage_quota_bytes: number;
   last_active_at: string;
   created_at: string;
@@ -203,4 +204,55 @@ export interface CreatedInvoice {
   business_snapshot: BusinessSnapshot;
   created_at: string;
   updated_at: string;
+}
+
+export type LedgerPartyType = "customer" | "supplier";
+export type LedgerDirection = "you_gave" | "you_got";
+export type LedgerPaymentMode = "cash" | "upi" | "bank" | "credit";
+export type LedgerEntryStatus = "active" | "cancelled";
+export type LedgerEntryKind = "manual" | "invoice_charge" | "invoice_payment";
+
+export interface LedgerParty {
+  id: string;
+  user_id: string;
+  type: LedgerPartyType;
+  name: string;
+  phone: string | null;
+  address: string | null;
+  gstin: string | null;
+  opening_balance_paise: number;
+  opening_direction: LedgerDirection;
+  due_date: string | null;
+  is_archived: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface LedgerEntry {
+  id: string;
+  user_id: string;
+  party_id: string;
+  direction: LedgerDirection;
+  amount_paise: number;
+  entry_date: string;
+  payment_mode: LedgerPaymentMode;
+  note: string | null;
+  attachment_url: string | null;
+  status: LedgerEntryStatus;
+  linked_created_invoice_id: string | null;
+  linked_uploaded_invoice_id: string | null;
+  entry_kind: LedgerEntryKind;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface LedgerEntryAudit {
+  id: string;
+  user_id: string;
+  entry_id: string;
+  action: "edited" | "cancelled";
+  previous_state: Record<string, unknown>;
+  new_state: Record<string, unknown>;
+  reason: string | null;
+  created_at: string;
 }

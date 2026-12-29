@@ -25,9 +25,12 @@ export async function PATCH(request: NextRequest) {
         business_address: parsed.data.business_address,
         business_phone: parsed.data.business_phone,
         business_gstin: parsed.data.business_gstin?.trim() || null,
+        ...(typeof body?.business_upi_id === "string"
+          ? { business_upi_id: body.business_upi_id.trim() || null }
+          : {}),
       })
       .eq("id", context.userId)
-      .select("business_name, business_address, business_phone, business_gstin")
+      .select("business_name, business_address, business_phone, business_gstin, business_upi_id")
       .single();
 
     if (error) {

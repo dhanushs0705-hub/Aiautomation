@@ -18,6 +18,7 @@ import {
   Coins,
   Mic,
   ReceiptText,
+  Boxes,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
@@ -52,6 +53,7 @@ export function Sidebar({
     { href: "/upload", label: "Upload & Ingest", icon: Upload },
     { href: "/create-invoice", label: "Create Invoice", icon: Mic },
     { href: "/created-invoices", label: "Created Invoices", icon: ReceiptText },
+    { href: "/inventory", label: "Inventory", icon: Boxes },
     { href: "/pdf-builder", label: "PDF Builder", icon: FilePlus2 },
     { href: "/chat", label: "AI Invoice Finder", icon: MessageSquarePlus },
     { href: "/vault", label: "Invoice Vault", icon: FolderArchive },

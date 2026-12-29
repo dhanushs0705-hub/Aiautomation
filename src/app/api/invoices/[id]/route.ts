@@ -102,13 +102,31 @@ export async function PATCH(
       updatePayload.embedding = `[${emb.vector.join(",")}]`;
     }
 
-    const { data: updated, error } = await supabase
+    let { data: updated, error } = await supabase
       .from("invoices")
       .update(updatePayload)
       .eq("id", id)
       .eq("user_id", context.userId)
       .select("*")
       .single<Invoice>();
+
+    if (
+      error &&
+      (error.message.includes("transaction_type") ||
+        error.message.includes("counterparty_name"))
+    ) {
+      delete updatePayload.transaction_type;
+      delete updatePayload.counterparty_name;
+      const retry = await supabase
+        .from("invoices")
+        .update(updatePayload)
+        .eq("id", id)
+        .eq("user_id", context.userId)
+        .select("*")
+        .single<Invoice>();
+      updated = retry.data;
+      error = retry.error;
+    }
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });

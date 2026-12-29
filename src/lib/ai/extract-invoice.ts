@@ -23,7 +23,7 @@ Carefully inspect the provided invoice, bill, or messy WhatsApp forwarded receip
   "line_items": [
     { "description": string, "qty": number, "unit_price": number, "total": number }
   ],
-  "executive_summary": string (2-3 crisp human-readable sentences summarizing: (1) who the vendor is and what the purchase is related to, (2) how many line items / total units are included with notable item examples, and (3) the total amount paid including tax/GST and any relevant billing/recipient note),
+  "executive_summary": string (detailed, item-by-item summary: first state the vendor, invoice #, date, and category; then list EVERY SINGLE item/product on the invoice one by one with its exact product name, quantity, and price/amount — e.g. "Items (3): 1) Pen Pack — Qty: 2, Amount: ₹120.00; 2) A4 Paper — Qty: 1, Amount: ₹250.00; 3) Folder — Qty: 4, Amount: ₹80.00"; finally state subtotal, tax/GST, and total amount paid),
   "confidence_score": number between 0.0 and 1.0
 }
 Rules:
@@ -199,10 +199,6 @@ function heuristicFallbackExtract(
 
   const itemCount = detectedItems.length;
   const totalUnits = detectedItems.reduce((s, it) => s + it.qty, 0);
-  const sampleNames = detectedItems
-    .slice(0, 3)
-    .map((it) => it.description)
-    .join(", ");
 
   const gstinMatch = rawText.match(/\b(\d{2}[A-Z]{5}\d{4}[A-Z]\d[A-Z\d]Z[A-Z\d])\b/);
   const sym =
@@ -217,11 +213,17 @@ function heuristicFallbackExtract(
             : `${currency} `;
 
   const summaryParts: string[] = [
-    `Invoice${invMatch ? ` #${invMatch[1]}` : ""} from ${vendorName} dated ${toIsoDate(isoDate)} for ${category}.`,
+    `Invoice${invMatch ? ` #${invMatch[1]}` : ""} from ${vendorName} dated ${toIsoDate(isoDate)} (${category}).`,
   ];
   if (itemCount > 0) {
+    const detailedList = detectedItems
+      .map(
+        (it, idx) =>
+          `${idx + 1}) ${it.description} — Qty: ${it.qty}, Amount: ${sym}${it.total.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+      )
+      .join("; ");
     summaryParts.push(
-      `Includes ${itemCount} line item${itemCount === 1 ? "" : "s"} (${totalUnits} total unit${totalUnits === 1 ? "" : "s"})${sampleNames ? ` such as ${sampleNames}` : ""}.`
+      `Items (${itemCount} item${itemCount === 1 ? "" : "s"}, ${totalUnits} total units): ${detailedList}.`
     );
   }
   if (totalAmount > 0) {

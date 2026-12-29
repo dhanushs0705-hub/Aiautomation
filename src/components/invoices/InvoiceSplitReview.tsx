@@ -285,7 +285,7 @@ export function InvoiceSplitReview({
           <Label htmlFor="inv-summary">Executive Summary</Label>
           <Textarea
             id="inv-summary"
-            rows={3}
+            rows={5}
             value={summary}
             onChange={(e) => setSummary(e.target.value)}
             required

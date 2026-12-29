@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   MessageSquarePlus,
-  LayoutDashboard,
   FolderArchive,
   Upload,
   ShieldCheck,
@@ -49,7 +48,6 @@ export function Sidebar({
   const navItems = [
     { href: "/upload", label: "Upload & Ingest", icon: Upload },
     { href: "/chat", label: "AI Invoice Finder", icon: MessageSquarePlus },
-    { href: "/overview", label: "Spend Overview", icon: LayoutDashboard },
     { href: "/vault", label: "Invoice Vault", icon: FolderArchive },
   ];
 

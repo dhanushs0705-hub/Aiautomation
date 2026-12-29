@@ -20,7 +20,7 @@ export const extractedInvoiceSchema = z.object({
   total_amount: z.coerce.number().finite().min(0).default(0),
   category: z.enum(INVOICE_CATEGORIES as unknown as [string, ...string[]]),
   line_items: z.array(lineItemSchema).default([]),
-  executive_summary: z.string().min(5).max(1200),
+  executive_summary: z.string().min(5).max(5000),
   confidence_score: z.coerce.number().finite().min(0).max(1).default(0.9),
 });
 
@@ -39,7 +39,7 @@ export const invoiceUpdateSchema = z.object({
     .enum(INVOICE_CATEGORIES as unknown as [string, ...string[]])
     .optional(),
   line_items: z.array(lineItemSchema).optional(),
-  executive_summary: z.string().min(1).max(1500).optional(),
+  executive_summary: z.string().min(1).max(5000).optional(),
 });
 
 export const onboardingSchema = z.object({

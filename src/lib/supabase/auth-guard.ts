@@ -121,7 +121,7 @@ export async function requirePageAuth(options?: {
     redirect("/onboarding");
   }
   if (options?.ownerOnly && context.profile.role !== "owner") {
-    redirect("/overview");
+    redirect("/vault");
   }
 
   return context;

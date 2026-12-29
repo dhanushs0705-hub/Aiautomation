@@ -174,7 +174,7 @@ export async function middleware(request: NextRequest) {
       );
     }
     const dest = request.nextUrl.clone();
-    dest.pathname = "/overview";
+    dest.pathname = "/vault";
     return NextResponse.redirect(dest);
   }
 

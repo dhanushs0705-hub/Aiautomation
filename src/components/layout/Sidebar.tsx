@@ -7,6 +7,7 @@ import {
   MessageSquarePlus,
   FolderArchive,
   Upload,
+  FilePlus2,
   ShieldCheck,
   PanelLeftClose,
   PanelLeftOpen,
@@ -47,6 +48,7 @@ export function Sidebar({
 
   const navItems = [
     { href: "/upload", label: "Upload & Ingest", icon: Upload },
+    { href: "/pdf-builder", label: "PDF Builder", icon: FilePlus2 },
     { href: "/chat", label: "AI Invoice Finder", icon: MessageSquarePlus },
     { href: "/vault", label: "Invoice Vault", icon: FolderArchive },
   ];

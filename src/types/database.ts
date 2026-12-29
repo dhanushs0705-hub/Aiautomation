@@ -28,6 +28,10 @@ export interface Profile {
   plan_selected?: boolean;
   credits_limit?: number;
   credits_remaining?: number;
+  business_name?: string | null;
+  business_address?: string | null;
+  business_phone?: string | null;
+  business_gstin?: string | null;
   storage_quota_bytes: number;
   last_active_at: string;
   created_at: string;
@@ -156,4 +160,47 @@ export interface ExtractedInvoiceData {
   confidence_score: number;
   transaction_type?: TransactionType;
   counterparty_name?: string | null;
+}
+
+export type CreatedInvoiceStatus = "unpaid" | "paid";
+
+export interface VoiceDraftItem {
+  name: string;
+  qty: number | null;
+  unit_price: number | null;
+}
+
+export interface VoiceInvoiceDraft {
+  customer: string | null;
+  customer_phone: string | null;
+  items: VoiceDraftItem[];
+  gst_percent: number | null;
+  notes: string | null;
+}
+
+export interface BusinessSnapshot {
+  business_name: string;
+  business_address: string;
+  business_phone: string;
+  business_gstin: string | null;
+}
+
+export interface CreatedInvoice {
+  id: string;
+  user_id: string;
+  invoice_number: string;
+  invoice_date: string;
+  customer: string;
+  customer_phone: string | null;
+  items: Array<{ name: string; qty: number; unit_price: number; line_total: number }>;
+  subtotal: number;
+  gst_percent: number;
+  gst_amount: number;
+  total_amount: number;
+  notes: string | null;
+  status: CreatedInvoiceStatus;
+  transcript: string | null;
+  business_snapshot: BusinessSnapshot;
+  created_at: string;
+  updated_at: string;
 }

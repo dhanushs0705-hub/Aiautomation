@@ -16,6 +16,7 @@ import {
   Smartphone,
   Sparkles,
   Coins,
+  Mic,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
@@ -48,6 +49,7 @@ export function Sidebar({
 
   const navItems = [
     { href: "/upload", label: "Upload & Ingest", icon: Upload },
+    { href: "/create-invoice", label: "Create Invoice", icon: Mic },
     { href: "/pdf-builder", label: "PDF Builder", icon: FilePlus2 },
     { href: "/chat", label: "AI Invoice Finder", icon: MessageSquarePlus },
     { href: "/vault", label: "Invoice Vault", icon: FolderArchive },

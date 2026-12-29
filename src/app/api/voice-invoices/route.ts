@@ -86,6 +86,31 @@ export async function POST(request: NextRequest) {
       parsed.data.gst_percent
     );
 
+    // Snapshot product cost_price_paise at the time of sale so future price edits
+    // never alter historical profit.
+    let itemsWithCost = computed.items as Array<
+      (typeof computed.items)[number] & { cost_price_paise?: number | null }
+    >;
+    try {
+      const { data: catalog } = await supabase
+        .from("product_catalog")
+        .select("name, cost_price_paise")
+        .eq("user_id", context.userId);
+      if (catalog && catalog.length > 0) {
+        const costMap = new Map(
+          catalog.map((p) => [p.name.trim().toLowerCase(), Number(p.cost_price_paise)])
+        );
+        itemsWithCost = computed.items.map((item) => {
+          const matchedCost = costMap.get(item.name.trim().toLowerCase());
+          return matchedCost !== undefined
+            ? { ...item, cost_price_paise: matchedCost }
+            : item;
+        });
+      }
+    } catch {
+      // Non-blocking if product_catalog migration not yet run
+    }
+
     const businessSnapshot = {
       business_name:
         context.profile.business_name ||
@@ -104,7 +129,7 @@ export async function POST(request: NextRequest) {
         invoice_date: parsed.data.invoice_date,
         customer: parsed.data.customer,
         customer_phone: parsed.data.customer_phone?.trim() || null,
-        items: computed.items,
+        items: itemsWithCost,
         subtotal: computed.subtotal,
         gst_percent: computed.gst_percent,
         gst_amount: computed.gst_amount,

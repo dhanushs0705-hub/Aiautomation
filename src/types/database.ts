@@ -193,7 +193,13 @@ export interface CreatedInvoice {
   invoice_date: string;
   customer: string;
   customer_phone: string | null;
-  items: Array<{ name: string; qty: number; unit_price: number; line_total: number }>;
+  items: Array<{
+    name: string;
+    qty: number;
+    unit_price: number;
+    line_total: number;
+    cost_price_paise?: number | null;
+  }>;
   subtotal: number;
   gst_percent: number;
   gst_amount: number;
@@ -255,4 +261,49 @@ export interface LedgerEntryAudit {
   new_state: Record<string, unknown>;
   reason: string | null;
   created_at: string;
+}
+
+// =============================================================================
+// Profit & Investment Types
+// =============================================================================
+
+export type CapitalTxType = "investment" | "withdrawal" | "loan_repayment";
+export type CapitalSourceType = "own_money" | "loan" | "partner";
+
+export interface CapitalTransaction {
+  id: string;
+  user_id: string;
+  tx_type: CapitalTxType;
+  source: CapitalSourceType;
+  amount_paise: number;
+  entry_date: string;
+  purpose: string | null;
+  attachment_url: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface BusinessExpense {
+  id: string;
+  user_id: string;
+  category: string;
+  amount_paise: number;
+  entry_date: string;
+  note: string | null;
+  attachment_url: string | null;
+  linked_uploaded_invoice_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ProductCatalogItem {
+  id: string;
+  user_id: string;
+  name: string;
+  sku: string | null;
+  cost_price_paise: number;
+  selling_price_paise: number;
+  stock_qty: number;
+  created_at: string;
+  updated_at: string;
 }

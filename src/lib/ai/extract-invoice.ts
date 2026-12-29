@@ -298,12 +298,63 @@ export interface ExtractInvoiceInput {
   extractedText: string;
 }
 
+/**
+ * Guarantees that `executive_summary` always lists every extracted item
+ * (product name, quantity, and amount) along with vendor, date, tax, and total.
+ */
+function ensureDetailedItemSummary(
+  data: ExtractedInvoiceData
+): ExtractedInvoiceData {
+  const sym =
+    data.currency === "INR"
+      ? "₹"
+      : data.currency === "USD"
+        ? "$"
+        : data.currency === "EUR"
+          ? "€"
+          : data.currency === "GBP"
+            ? "£"
+            : `${data.currency} `;
+
+  const items = Array.isArray(data.line_items) ? data.line_items : [];
+  const totalUnits = items.reduce((s, it) => s + (Number(it.qty) || 0), 0);
+
+  const lines: string[] = [
+    `Invoice${data.invoice_number ? ` #${data.invoice_number}` : ""} from ${data.vendor_name} dated ${data.invoice_date} (${data.category}).`,
+  ];
+
+  if (items.length > 0) {
+    lines.push(
+      `Items (${items.length} item${items.length === 1 ? "" : "s"}, ${totalUnits} total unit${totalUnits === 1 ? "" : "s"}):`
+    );
+    items.forEach((it, idx) => {
+      lines.push(
+        `${idx + 1}. ${it.description} — Qty: ${it.qty}, Amount: ${sym}${Number(it.total || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+      );
+    });
+  }
+
+  const taxNote =
+    Number(data.tax_amount) > 0
+      ? ` (Subtotal: ${sym}${Number(data.subtotal || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}, Tax: ${sym}${Number(data.tax_amount || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })})`
+      : "";
+  lines.push(
+    `Total Paid: ${sym}${Number(data.total_amount || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}${taxNote}.`
+  );
+
+  return {
+    ...data,
+    executive_summary: lines.join("\n"),
+  };
+}
+
 export async function extractInvoiceStructured(
   input: ExtractInvoiceInput
 ): Promise<{ data: ExtractedInvoiceData; usage: TokenUsage }> {
   const provider = getActiveAiProvider();
   if (!provider) {
-    return heuristicFallbackExtract(input.extractedText, input.filename);
+    const fb = heuristicFallbackExtract(input.extractedText, input.filename);
+    return { ...fb, data: ensureDetailedItemSummary(fb.data) };
   }
 
   const today = new Date().toISOString().slice(0, 10);
@@ -324,9 +375,15 @@ export async function extractInvoiceStructured(
 
   try {
     if (provider === "gemini") {
-      const model = getGeminiModel();
+      const primaryModel = getGeminiModel();
+      const candidateModels =
+        primaryModel === "gemini-2.5-flash"
+          ? [primaryModel]
+          : [primaryModel, "gemini-2.5-flash"];
       const apiKey = process.env.GEMINI_API_KEY!;
-      const parts: Array<Record<string, unknown>> = [{ text: `${EXTRACTION_SYSTEM_PROMPT}\n\n${userPrompt}` }];
+      const parts: Array<Record<string, unknown>> = [
+        { text: `${EXTRACTION_SYSTEM_PROMPT}\n\n${userPrompt}` },
+      ];
 
       if (isImage || isPdf) {
         parts.push({
@@ -337,40 +394,61 @@ export async function extractInvoiceStructured(
         });
       }
 
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ role: "user", parts }],
-            generationConfig: {
-              temperature: 0.1,
-              responseMimeType: "application/json",
-            },
-          }),
-        }
-      );
+      let json: Record<string, unknown> | null = null;
+      let usedModel = primaryModel;
+      let lastErr = "";
 
-      if (!res.ok) {
-        const errText = await res.text();
-        throw new Error(`Gemini API ${res.status}: ${errText.slice(0, 300)}`);
+      for (const modelName of candidateModels) {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ role: "user", parts }],
+              generationConfig: {
+                temperature: 0.1,
+                responseMimeType: "application/json",
+              },
+            }),
+          }
+        );
+
+        if (res.ok) {
+          usedModel = modelName;
+          json = await res.json();
+          break;
+        }
+        lastErr = `Gemini API ${res.status}: ${(await res.text()).slice(0, 300)}`;
       }
 
-      const json = await res.json();
-      const textOut =
-        json?.candidates?.[0]?.content?.parts?.[0]?.text ?? "{}";
+      if (!json) {
+        throw new Error(lastErr || "Gemini extraction failed");
+      }
+
+      const candidates = json.candidates as
+        | Array<{ content?: { parts?: Array<{ text?: string }> } }>
+        | undefined;
+      const textOut = candidates?.[0]?.content?.parts?.[0]?.text ?? "{}";
       const parsedRaw = parseJsonObject(textOut);
-      const validated = extractedInvoiceSchema.parse(parsedRaw);
+      const validated = extractedInvoiceSchema.parse(parsedRaw) as ExtractedInvoiceData;
+
+      const usageMeta = json.usageMetadata as
+        | {
+            promptTokenCount?: number;
+            candidatesTokenCount?: number;
+            totalTokenCount?: number;
+          }
+        | undefined;
 
       return {
-        data: validated as ExtractedInvoiceData,
+        data: ensureDetailedItemSummary(validated),
         usage: {
-          promptTokens: json?.usageMetadata?.promptTokenCount ?? 0,
-          completionTokens: json?.usageMetadata?.candidatesTokenCount ?? 0,
-          totalTokens: json?.usageMetadata?.totalTokenCount ?? 0,
+          promptTokens: usageMeta?.promptTokenCount ?? 0,
+          completionTokens: usageMeta?.candidatesTokenCount ?? 0,
+          totalTokens: usageMeta?.totalTokenCount ?? 0,
           provider: "gemini",
-          model,
+          model: usedModel,
         },
       };
     }
@@ -420,7 +498,7 @@ export async function extractInvoiceStructured(
     const validated = extractedInvoiceSchema.parse(parsedRaw);
 
     return {
-      data: validated as ExtractedInvoiceData,
+      data: ensureDetailedItemSummary(validated as ExtractedInvoiceData),
       usage: {
         promptTokens: json?.usage?.prompt_tokens ?? 0,
         completionTokens: json?.usage?.completion_tokens ?? 0,
@@ -431,6 +509,7 @@ export async function extractInvoiceStructured(
     };
   } catch (err) {
     console.error("[extractInvoiceStructured] Falling back to heuristic:", err);
-    return heuristicFallbackExtract(input.extractedText, input.filename);
+    const fb = heuristicFallbackExtract(input.extractedText, input.filename);
+    return { ...fb, data: ensureDetailedItemSummary(fb.data) };
   }
 }

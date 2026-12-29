@@ -89,6 +89,9 @@ export async function PATCH(
       ...(parsed.data.transaction_type !== undefined
         ? { transaction_type: parsed.data.transaction_type }
         : {}),
+      ...(parsed.data.counterparty_name !== undefined
+        ? { counterparty_name: parsed.data.counterparty_name }
+        : {}),
     };
 
     const updatePayload: Record<string, unknown> = { ...merged };

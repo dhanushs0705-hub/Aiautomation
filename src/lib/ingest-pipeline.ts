@@ -202,11 +202,15 @@ export async function runInvoiceIngestionPipeline(
   const emb = await generateEmbedding(embeddingText);
 
   const detectedTxType: "bought" | "sold" =
+    extracted.transaction_type === "sold" ||
     /^sale[_\-\s]/i.test(filename) ||
     /\bsale[_\-\s]?inv/i.test(filename) ||
     /\b(sold\s*by|sales\s*invoice)\b/i.test(extractedText)
       ? "sold"
       : "bought";
+  const counterpartyName =
+    extracted.counterparty_name ||
+    (detectedTxType === "bought" ? extracted.vendor_name : null);
 
   // 9. Insert structured invoice record into PostgreSQL
   const insertPayload: Record<string, unknown> = {
@@ -231,6 +235,7 @@ export async function runInvoiceIngestionPipeline(
     file_size_bytes: pdfBuffer.byteLength,
     source,
     transaction_type: detectedTxType,
+    counterparty_name: counterpartyName,
   };
 
   if (emb.vector) {
@@ -244,8 +249,13 @@ export async function runInvoiceIngestionPipeline(
     .single<Invoice>();
 
   // Graceful fallback if migration 0003 hasn't been executed yet
-  if (dbError && dbError.message.includes("transaction_type")) {
+  if (
+    dbError &&
+    (dbError.message.includes("transaction_type") ||
+      dbError.message.includes("counterparty_name"))
+  ) {
     delete insertPayload.transaction_type;
+    delete insertPayload.counterparty_name;
     const retry = await admin
       .from("invoices")
       .insert(insertPayload)

@@ -14,6 +14,8 @@ import {
   Sparkles,
   CheckCircle2,
   ArrowLeft,
+  ArrowDownLeft,
+  ArrowUpRight,
 } from "lucide-react";
 import { INVOICE_CATEGORIES, CATEGORY_BG_CLASSES } from "@/lib/constants";
 import { formatBytes, formatCurrency } from "@/lib/utils";
@@ -29,7 +31,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { Invoice, InvoiceCategory, LineItem } from "@/types/database";
+import type {
+  Invoice,
+  InvoiceCategory,
+  LineItem,
+  TransactionType,
+} from "@/types/database";
 
 interface InvoiceSplitReviewProps {
   invoice: Invoice;
@@ -59,6 +66,16 @@ export function InvoiceSplitReview({
   );
   const [category, setCategory] = useState<InvoiceCategory>(
     initialInvoice.category
+  );
+  const [transactionType, setTransactionType] = useState<TransactionType>(
+    initialInvoice.transaction_type === "sold" ||
+      /^sale[_\-\s]/i.test(initialInvoice.original_filename || "")
+      ? "sold"
+      : "bought"
+  );
+  const [counterpartyName, setCounterpartyName] = useState<string>(
+    initialInvoice.counterparty_name ||
+      (initialInvoice.transaction_type === "sold" ? "" : initialInvoice.vendor_name)
   );
   const [summary, setSummary] = useState(initialInvoice.executive_summary);
   const [lineItems, setLineItems] = useState<LineItem[]>(
@@ -120,6 +137,8 @@ export function InvoiceSplitReview({
           tax_amount: parseFloat(taxAmount) || 0,
           total_amount: parseFloat(totalAmount) || 0,
           category,
+          transaction_type: transactionType,
+          counterparty_name: counterpartyName.trim() || null,
           executive_summary: summary.trim(),
           line_items: lineItems.filter((l) => l.description.trim().length > 0),
         }),
@@ -169,7 +188,18 @@ export function InvoiceSplitReview({
               update search &amp; spend analytics.
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {transactionType === "sold" ? (
+              <Badge variant="default">
+                <ArrowUpRight className="h-3 w-3" />
+                Sold by Company
+              </Badge>
+            ) : (
+              <Badge className="border-[#CFDCE6] bg-[#EEF3F7] text-[#3F5D78]">
+                <ArrowDownLeft className="h-3 w-3" />
+                Bought by Company
+              </Badge>
+            )}
             <Badge className={CATEGORY_BG_CLASSES[category] || ""}>
               {category}
             </Badge>
@@ -177,6 +207,65 @@ export function InvoiceSplitReview({
               <CheckCircle2 className="h-3 w-3" />
               {confidencePct}% conf.
             </Badge>
+          </div>
+        </div>
+
+        {/* Bought / Sold Direction Banner */}
+        <div
+          className={`flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-xs ${
+            transactionType === "sold"
+              ? "border-[#F0D1C5] bg-[#FBF0EC]/60 text-[#8F3E24]"
+              : "border-[#CFDCE6] bg-[#EEF3F7]/70 text-[#2F4A63]"
+          }`}
+        >
+          <span>
+            {transactionType === "sold" ? (
+              <>
+                <strong>Sold by Company</strong> to{" "}
+                <strong>{counterpartyName || "Customer"}</strong>
+              </>
+            ) : (
+              <>
+                <strong>Bought by Company</strong> from{" "}
+                <strong>{counterpartyName || vendorName}</strong>
+              </>
+            )}
+          </span>
+        </div>
+
+        {/* Transaction Type & Counterparty */}
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <Label>Transaction Type</Label>
+            <Select
+              value={transactionType}
+              onValueChange={(v) => setTransactionType(v as TransactionType)}
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="bought">Bought by Company (Purchase)</SelectItem>
+                <SelectItem value="sold">Sold by Company (Sale)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="inv-counterparty">
+              {transactionType === "sold"
+                ? "Sold To (Buyer / Customer)"
+                : "Bought From (Seller / Vendor)"}
+            </Label>
+            <Input
+              id="inv-counterparty"
+              value={counterpartyName}
+              onChange={(e) => setCounterpartyName(e.target.value)}
+              placeholder={
+                transactionType === "sold"
+                  ? "Customer / Buyer name"
+                  : "Seller / Vendor name"
+              }
+            />
           </div>
         </div>
 

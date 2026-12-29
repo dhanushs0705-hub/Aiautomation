@@ -23,7 +23,9 @@ Carefully inspect the provided invoice, bill, or messy WhatsApp forwarded receip
   "line_items": [
     { "description": string, "qty": number, "unit_price": number, "total": number }
   ],
-  "executive_summary": string (detailed, item-by-item summary: first state the vendor, invoice #, date, and category; then list EVERY SINGLE item/product on the invoice one by one with its exact product name, quantity, and price/amount — e.g. "Items (3): 1) Pen Pack — Qty: 2, Amount: ₹120.00; 2) A4 Paper — Qty: 1, Amount: ₹250.00; 3) Folder — Qty: 4, Amount: ₹80.00"; finally state subtotal, tax/GST, and total amount paid),
+  "executive_summary": string (detailed, item-by-item summary: first state whether it was bought or sold and to whom/from whom, invoice #, date, and category; then list EVERY SINGLE item/product on the invoice one by one with its exact product name, quantity, and price/amount — e.g. "Items (3): 1) Pen Pack — Qty: 2, Amount: ₹120.00; 2) A4 Paper — Qty: 1, Amount: ₹250.00; 3) Folder — Qty: 4, Amount: ₹80.00"; finally state subtotal, tax/GST, and total amount paid),
+  "transaction_type": "bought" or "sold" ("sold" if it is an outgoing sales invoice issued by the company, "bought" if it is a purchase/expense bill),
+  "counterparty_name": string | null (if "sold", the buyer/Bill-To customer name; if "bought", the seller/vendor name),
   "confidence_score": number between 0.0 and 1.0
 }
 Rules:
@@ -239,6 +241,23 @@ function heuristicFallbackExtract(
     summaryParts.push(`Vendor/Buyer GSTIN: ${gstinMatch[1]}.`);
   }
 
+  const isSold =
+    /^sale[_\-\s]/i.test(filename) ||
+    /\bsale[_\-\s]?inv/i.test(filename) ||
+    /\b(sold\s*by|sales\s*invoice)\b/i.test(rawText);
+  const txType: "bought" | "sold" = isSold ? "sold" : "bought";
+
+  // Extract "Bill To" / "Sold To" counterparty if present
+  let billToName: string | null = null;
+  const billToIdx = lines.findIndex((l) => /^(bill\s*to|sold\s*to|buyer|customer)\s*[:\-]?$/i.test(l));
+  if (billToIdx !== -1 && lines[billToIdx + 1]) {
+    billToName = lines[billToIdx + 1].slice(0, 100);
+  } else {
+    const inlineBillTo = rawText.match(/(?:bill\s*to|sold\s*to)\s*[:\-]\s*([^\n]{2,80})/i);
+    if (inlineBillTo) billToName = inlineBillTo[1].trim();
+  }
+  const counterpartyName = isSold ? (billToName || "Customer") : vendorName;
+
   return {
     data: {
       vendor_name: vendorName,
@@ -249,6 +268,8 @@ function heuristicFallbackExtract(
       tax_amount: taxAmount,
       total_amount: totalAmount,
       category,
+      transaction_type: txType,
+      counterparty_name: counterpartyName,
       line_items:
         detectedItems.length > 0
           ? detectedItems
@@ -318,9 +339,15 @@ function ensureDetailedItemSummary(
 
   const items = Array.isArray(data.line_items) ? data.line_items : [];
   const totalUnits = items.reduce((s, it) => s + (Number(it.qty) || 0), 0);
+  const txType = data.transaction_type === "sold" ? "sold" : "bought";
+  const party = data.counterparty_name || data.vendor_name;
+  const directionLine =
+    txType === "sold"
+      ? `Sold by Company to ${party}`
+      : `Bought by Company from ${party}`;
 
   const lines: string[] = [
-    `Invoice${data.invoice_number ? ` #${data.invoice_number}` : ""} from ${data.vendor_name} dated ${data.invoice_date} (${data.category}).`,
+    `${directionLine} — Invoice${data.invoice_number ? ` #${data.invoice_number}` : ""} dated ${data.invoice_date} (${data.category}).`,
   ];
 
   if (items.length > 0) {

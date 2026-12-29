@@ -63,6 +63,7 @@ export interface Invoice {
   file_size_bytes: number;
   source: InvoiceSource;
   transaction_type?: TransactionType;
+  counterparty_name?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -153,4 +154,6 @@ export interface ExtractedInvoiceData {
   line_items: LineItem[];
   executive_summary: string;
   confidence_score: number;
+  transaction_type?: TransactionType;
+  counterparty_name?: string | null;
 }

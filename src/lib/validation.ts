@@ -22,6 +22,8 @@ export const extractedInvoiceSchema = z.object({
   line_items: z.array(lineItemSchema).default([]),
   executive_summary: z.string().min(5).max(5000),
   confidence_score: z.coerce.number().finite().min(0).max(1).default(0.9),
+  transaction_type: z.enum(["bought", "sold"]).optional(),
+  counterparty_name: z.string().max(200).nullable().optional(),
 });
 
 export const invoiceUpdateSchema = z.object({
@@ -41,6 +43,7 @@ export const invoiceUpdateSchema = z.object({
   line_items: z.array(lineItemSchema).optional(),
   executive_summary: z.string().min(1).max(5000).optional(),
   transaction_type: z.enum(["bought", "sold"]).optional(),
+  counterparty_name: z.string().max(200).nullable().optional(),
 });
 
 export const onboardingSchema = z.object({

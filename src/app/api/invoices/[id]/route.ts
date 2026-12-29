@@ -86,6 +86,9 @@ export async function PATCH(
       line_items: parsed.data.line_items ?? existing.line_items,
       executive_summary:
         parsed.data.executive_summary ?? existing.executive_summary,
+      ...(parsed.data.transaction_type !== undefined
+        ? { transaction_type: parsed.data.transaction_type }
+        : {}),
     };
 
     const updatePayload: Record<string, unknown> = { ...merged };

@@ -22,9 +22,7 @@ export async function GET(request: NextRequest) {
 
   let query = supabase
     .from("invoices")
-    .select(
-      "id, user_id, md5_hash, original_filename, original_mime_type, vendor_name, invoice_number, invoice_date, currency, subtotal, tax_amount, total_amount, category, line_items, executive_summary, confidence_score, pdf_storage_path, file_size_bytes, source, created_at, updated_at"
-    )
+    .select("*")
     .eq("user_id", context.userId)
     .limit(limit);
 

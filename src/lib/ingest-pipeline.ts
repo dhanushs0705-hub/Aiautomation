@@ -201,6 +201,13 @@ export async function runInvoiceIngestionPipeline(
   const embeddingText = buildInvoiceEmbeddingText(extracted);
   const emb = await generateEmbedding(embeddingText);
 
+  const detectedTxType: "bought" | "sold" =
+    /^sale[_\-\s]/i.test(filename) ||
+    /\bsale[_\-\s]?inv/i.test(filename) ||
+    /\b(sold\s*by|sales\s*invoice)\b/i.test(extractedText)
+      ? "sold"
+      : "bought";
+
   // 9. Insert structured invoice record into PostgreSQL
   const insertPayload: Record<string, unknown> = {
     id: invoiceId,
@@ -223,17 +230,30 @@ export async function runInvoiceIngestionPipeline(
     pdf_storage_path: storagePath,
     file_size_bytes: pdfBuffer.byteLength,
     source,
+    transaction_type: detectedTxType,
   };
 
   if (emb.vector) {
     insertPayload.embedding = `[${emb.vector.join(",")}]`;
   }
 
-  const { data: savedInvoice, error: dbError } = await admin
+  let { data: savedInvoice, error: dbError } = await admin
     .from("invoices")
     .insert(insertPayload)
     .select("*")
     .single<Invoice>();
+
+  // Graceful fallback if migration 0003 hasn't been executed yet
+  if (dbError && dbError.message.includes("transaction_type")) {
+    delete insertPayload.transaction_type;
+    const retry = await admin
+      .from("invoices")
+      .insert(insertPayload)
+      .select("*")
+      .single<Invoice>();
+    savedInvoice = retry.data;
+    dbError = retry.error;
+  }
 
   if (dbError || !savedInvoice) {
     // Cleanup orphaned PDF object on DB failure

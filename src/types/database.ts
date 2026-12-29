@@ -1,6 +1,7 @@
 export type UserRole = "user" | "owner";
 export type PlanTier = "lite" | "pro" | "max";
 export type InvoiceSource = "web_upload" | "whatsapp";
+export type TransactionType = "bought" | "sold";
 export type ChatRole = "user" | "assistant" | "system";
 
 export type InvoiceCategory =
@@ -61,6 +62,7 @@ export interface Invoice {
   pdf_storage_path: string;
   file_size_bytes: number;
   source: InvoiceSource;
+  transaction_type?: TransactionType;
   created_at: string;
   updated_at: string;
 }

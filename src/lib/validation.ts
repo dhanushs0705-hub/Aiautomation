@@ -40,6 +40,7 @@ export const invoiceUpdateSchema = z.object({
     .optional(),
   line_items: z.array(lineItemSchema).optional(),
   executive_summary: z.string().min(1).max(5000).optional(),
+  transaction_type: z.enum(["bought", "sold"]).optional(),
 });
 
 export const onboardingSchema = z.object({

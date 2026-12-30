@@ -1,3 +1,4 @@
+import Groq from "groq-sdk";
 import { INVOICE_CATEGORIES } from "@/lib/constants";
 import { extractedInvoiceSchema } from "@/lib/validation";
 import {
@@ -30,6 +31,7 @@ Carefully inspect the provided invoice, bill, or messy WhatsApp forwarded receip
 }
 Rules:
 - Never output markdown fences or commentary—only valid JSON.
+- NEVER collapse line items into a single fake item like "Vendor Name (Category)". Always extract EVERY actual product/service row from the invoice table with its exact description, qty, unit_price, and total.
 - Ensure subtotal + tax_amount roughly matches total_amount; if only total is shown, set subtotal = total_amount and tax_amount = 0.
 - For Indian receipts mentioning Swiggy, Zomato, Zepto, Blinkit, cafe, restaurant -> "Food & Dining".
 - For notebooks, pens, printing, paper, office supplies -> "Stationery & Office".
@@ -37,25 +39,25 @@ Rules:
 
 function inferCategoryFromText(text: string): InvoiceCategory {
   const t = text.toLowerCase();
-  if (/swiggy|zomato|restaurant|cafe|coffee|biryani|pizza|food|dining|blinkit|zepto|bakery/.test(t)) {
+  if (/\b(swiggy|zomato|restaurant|cafe|coffee|biryani|pizza|food|dining|blinkit|zepto|bakery)\b/.test(t)) {
     return "Food & Dining";
   }
-  if (/stationery|pen|paper|notebook|print|xerox|stapler|office|toner|ink/.test(t)) {
+  if (/\b(stationery|pen|paper|notebook|print|xerox|stapler|office|toner|ink)\b/.test(t)) {
     return "Stationery & Office";
   }
-  if (/uber|ola|rapido|fuel|petrol|diesel|flight|indigo|airlines|train|irctc|metro|toll|hotel/.test(t)) {
+  if (/\b(uber|ola|rapido|fuel|petrol|diesel|flight|indigo|airlines|train|irctc|metro)\b/.test(t)) {
     return "Travel & Fuel";
   }
-  if (/electricity|water|broadband|jio|airtel|internet|gas|utility|recharge|bill/.test(t)) {
+  if (/\b(electricity|water|broadband|jio|airtel|internet|gas|utility|recharge)\b/.test(t)) {
     return "Utilities & Bills";
   }
-  if (/apple|amazon aws|google cloud|software|saas|laptop|mouse|keyboard|electronics|github|openai|vercel/.test(t)) {
+  if (/\b(apple|amazon aws|google cloud|software|saas|laptop|mouse|keyboard|electronics|github|openai|vercel)\b/.test(t)) {
     return "Electronics & Software";
   }
-  if (/pharmacy|apollo|hospital|clinic|medicine|doctor|lab|diagnostic|health/.test(t)) {
+  if (/\b(pharmacy|apollo|hospital|clinic|medicine|doctor|lab|diagnostic|health)\b/.test(t)) {
     return "Healthcare";
   }
-  if (/amazon|flipkart|myntra|ajio|mall|store|apparel|shoes|shopping/.test(t)) {
+  if (/\b(amazon|flipkart|myntra|ajio|mall|apparel|shoes|shopping)\b/.test(t)) {
     return "Shopping";
   }
   return "Other";
@@ -375,15 +377,50 @@ function ensureDetailedItemSummary(
   };
 }
 
+async function tryGroqTextExtraction(
+  userPrompt: string
+): Promise<{ data: ExtractedInvoiceData; usage: TokenUsage } | null> {
+  const groqKey = process.env.GROQ_API_KEY;
+  if (!groqKey) return null;
+
+  const groq = new Groq({ apiKey: groqKey });
+  for (const model of ["llama-3.3-70b-versatile", "openai/gpt-oss-20b"]) {
+    try {
+      const completion = await groq.chat.completions.create({
+        model,
+        temperature: 0.1,
+        response_format: { type: "json_object" },
+        messages: [
+          { role: "system", content: EXTRACTION_SYSTEM_PROMPT },
+          { role: "user", content: userPrompt },
+        ],
+      });
+      const textOut = completion.choices?.[0]?.message?.content ?? "{}";
+      const parsedRaw = parseJsonObject(textOut);
+      const validated = extractedInvoiceSchema.parse(
+        parsedRaw
+      ) as ExtractedInvoiceData;
+
+      return {
+        data: ensureDetailedItemSummary(validated),
+        usage: {
+          promptTokens: completion.usage?.prompt_tokens ?? 0,
+          completionTokens: completion.usage?.completion_tokens ?? 0,
+          totalTokens: completion.usage?.total_tokens ?? 0,
+          provider: "openai",
+          model: `groq:${model}`,
+        },
+      };
+    } catch (err) {
+      console.warn(`[extractInvoiceStructured] Groq ${model} failed:`, err);
+    }
+  }
+  return null;
+}
+
 export async function extractInvoiceStructured(
   input: ExtractInvoiceInput
 ): Promise<{ data: ExtractedInvoiceData; usage: TokenUsage }> {
-  const provider = getActiveAiProvider();
-  if (!provider) {
-    const fb = heuristicFallbackExtract(input.extractedText, input.filename);
-    return { ...fb, data: ensureDetailedItemSummary(fb.data) };
-  }
-
   const today = new Date().toISOString().slice(0, 10);
   const isImage = input.mimeType.startsWith("image/");
   const isPdf = input.mimeType === "application/pdf";
@@ -395,10 +432,20 @@ export async function extractInvoiceStructured(
     input.extractedText
       ? `\nExtracted raw text from document:\n${input.extractedText.slice(0, 14000)}`
       : "",
-    "\nExtract all invoice fields into strict JSON.",
+    "\nExtract all invoice fields and EVERY line item into strict JSON.",
   ]
     .filter(Boolean)
     .join("\n");
+
+  const provider = getActiveAiProvider();
+  if (!provider) {
+    if (input.extractedText.trim().length > 20) {
+      const groqRes = await tryGroqTextExtraction(userPrompt);
+      if (groqRes) return groqRes;
+    }
+    const fb = heuristicFallbackExtract(input.extractedText, input.filename);
+    return { ...fb, data: ensureDetailedItemSummary(fb.data) };
+  }
 
   try {
     if (provider === "gemini") {
@@ -535,7 +582,11 @@ export async function extractInvoiceStructured(
       },
     };
   } catch (err) {
-    console.error("[extractInvoiceStructured] Falling back to heuristic:", err);
+    console.error("[extractInvoiceStructured] Primary LLM failed, trying Groq fallback:", err);
+    if (input.extractedText.trim().length > 20) {
+      const groqRes = await tryGroqTextExtraction(userPrompt);
+      if (groqRes) return groqRes;
+    }
     const fb = heuristicFallbackExtract(input.extractedText, input.filename);
     return { ...fb, data: ensureDetailedItemSummary(fb.data) };
   }

@@ -21,6 +21,7 @@ import {
   Boxes,
   BookOpen,
   TrendingUp,
+  ClipboardList,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
@@ -55,6 +56,7 @@ export function Sidebar({
     { href: "/upload", label: "Upload & Ingest", icon: Upload },
     { href: "/create-invoice", label: "Create Invoice", icon: Mic },
     { href: "/created-invoices", label: "Created Invoices", icon: ReceiptText },
+    { href: "/estimates", label: "Estimation Bill", icon: ClipboardList },
     { href: "/ledger", label: "Ledger", icon: BookOpen },
     { href: "/profit", label: "Profit & Investment", icon: TrendingUp },
     { href: "/inventory", label: "Inventory", icon: Boxes },

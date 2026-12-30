@@ -307,3 +307,26 @@ export interface ProductCatalogItem {
   created_at: string;
   updated_at: string;
 }
+
+export type EstimateStatus = "draft" | "sent" | "accepted" | "rejected" | "converted";
+
+export interface Estimate {
+  id: string;
+  user_id: string;
+  estimate_number: string;
+  estimate_date: string;
+  valid_until: string | null;
+  customer: string;
+  customer_phone: string | null;
+  items: Array<{ name: string; qty: number; unit_price: number; line_total: number }>;
+  subtotal: number;
+  gst_percent: number;
+  gst_amount: number;
+  total_amount: number;
+  notes: string | null;
+  status: EstimateStatus;
+  converted_invoice_id: string | null;
+  business_snapshot: BusinessSnapshot;
+  created_at: string;
+  updated_at: string;
+}

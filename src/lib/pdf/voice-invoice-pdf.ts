@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
-import type { CreatedInvoice } from "@/types/database";
+import type { CreatedInvoice, Estimate } from "@/types/database";
 
 const A4_W = 595.28;
 const A4_H = 841.89;
@@ -363,4 +363,38 @@ export async function generateCreatedInvoicePdf(
 
   const saved = await pdfDoc.save();
   return Buffer.from(saved);
+}
+
+/**
+ * Generates an Estimation Bill / Quotation PDF using the same multilingual
+ * NotoSans renderer (Latin + Devanagari + Kannada).
+ */
+export async function generateEstimatePdf(estimate: Estimate): Promise<Buffer> {
+  const validNote = estimate.valid_until
+    ? `Valid Until: ${estimate.valid_until}${estimate.notes ? `  |  ${estimate.notes}` : ""}`
+    : estimate.notes;
+
+  const synthetic: CreatedInvoice = {
+    id: estimate.id,
+    user_id: estimate.user_id,
+    invoice_number: `ESTIMATE ${estimate.estimate_number}`,
+    invoice_date: estimate.estimate_date,
+    customer: estimate.customer,
+    customer_phone: estimate.customer_phone,
+    items: estimate.items,
+    subtotal: estimate.subtotal,
+    gst_percent: estimate.gst_percent,
+    gst_amount: estimate.gst_amount,
+    total_amount: estimate.total_amount,
+    notes: validNote
+      ? `${validNote} (Non-binding estimation bill)`
+      : "Non-binding estimation bill",
+    status: estimate.status === "converted" ? "paid" : "unpaid",
+    transcript: null,
+    business_snapshot: estimate.business_snapshot,
+    created_at: estimate.created_at,
+    updated_at: estimate.updated_at,
+  };
+
+  return generateCreatedInvoicePdf(synthetic);
 }

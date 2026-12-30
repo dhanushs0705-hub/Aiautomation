@@ -30,7 +30,7 @@ export default async function OnboardingPage() {
     <main className="flex min-h-screen flex-col items-center justify-center bg-[#FAF9F5] px-4 py-12">
       <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_top,_rgba(217,119,87,0.08),_transparent_52%)]" />
       <OnboardingForm
-        email={user.email ?? ""}
+        email={user.email || user.phone || ""}
         defaultFullName={
           profile?.full_name ??
           user.user_metadata?.full_name ??

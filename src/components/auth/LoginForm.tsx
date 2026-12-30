@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
-import { Loader2, ArrowRight, ShieldCheck, AlertCircle, KeyRound, MailCheck } from "lucide-react";
+import { Loader2, ArrowRight, ShieldCheck, AlertCircle, KeyRound, MailCheck, Phone } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,6 +27,13 @@ export function LoginForm() {
   const [password, setPassword] = useState("");
   const [loadingGoogle, setLoadingGoogle] = useState(false);
   const [loadingLogin, setLoadingLogin] = useState(false);
+
+  // Phone OTP login (first-time & returning)
+  const [phoneOpen, setPhoneOpen] = useState(false);
+  const [phoneInput, setPhoneInput] = useState("");
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpCode, setOtpCode] = useState("");
+  const [loadingPhone, setLoadingPhone] = useState(false);
 
   const [forgotOpen, setForgotOpen] = useState(false);
   const [forgotIdentifier, setForgotIdentifier] = useState("");
@@ -64,6 +71,82 @@ export function LoginForm() {
     } catch {
       toast.error("Unable to start Google sign-in.");
       setLoadingGoogle(false);
+    }
+  }
+
+  function normalizeE164(raw: string): string {
+    const cleaned = raw.replace(/[\s()-]/g, "");
+    if (cleaned.startsWith("+")) return cleaned;
+    if (/^\d{10}$/.test(cleaned)) return `+91${cleaned}`;
+    return `+${cleaned}`;
+  }
+
+  async function handleSendPhoneOtp(e: React.FormEvent) {
+    e.preventDefault();
+    const formatted = normalizeE164(phoneInput.trim());
+    if (!/^\+\d{10,15}$/.test(formatted)) {
+      toast.error("Enter a valid phone number (e.g. 9876543210 or +919876543210).");
+      return;
+    }
+    setLoadingPhone(true);
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.auth.signInWithOtp({ phone: formatted });
+      if (error) {
+        toast.error(error.message);
+        return;
+      }
+      setPhoneInput(formatted);
+      setOtpSent(true);
+      toast.success(`OTP sent to ${formatted}`);
+    } catch {
+      toast.error("Unable to send OTP right now.");
+    } finally {
+      setLoadingPhone(false);
+    }
+  }
+
+  async function handleVerifyPhoneOtp(e: React.FormEvent) {
+    e.preventDefault();
+    if (!otpCode.trim()) {
+      toast.error("Enter the 6-digit OTP.");
+      return;
+    }
+    setLoadingPhone(true);
+    try {
+      const supabase = createClient();
+      const formatted = normalizeE164(phoneInput.trim());
+      const { data, error } = await supabase.auth.verifyOtp({
+        phone: formatted,
+        token: otpCode.trim(),
+        type: "sms",
+      });
+      if (error || !data.user) {
+        toast.error(error?.message || "Invalid OTP.");
+        return;
+      }
+
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("is_allowed, onboarding_completed, username")
+        .eq("id", data.user.id)
+        .maybeSingle();
+
+      if (profile && profile.is_allowed === false) {
+        router.push("/account-suspended");
+        return;
+      }
+
+      if (!profile || !profile.onboarding_completed || !profile.username) {
+        router.push("/onboarding");
+      } else {
+        router.push(nextPath);
+      }
+      router.refresh();
+    } catch {
+      toast.error("Network error while verifying OTP.");
+    } finally {
+      setLoadingPhone(false);
     }
   }
 
@@ -199,9 +282,88 @@ export function LoginForm() {
           )}
           Continue with Google
         </Button>
+
+        <Button
+          type="button"
+          variant="outline"
+          size="lg"
+          className="w-full"
+          onClick={() => setPhoneOpen((v) => !v)}
+        >
+          <Phone className="h-4 w-4 text-[#D97757]" />
+          Continue with Phone Number
+        </Button>
+
+        {phoneOpen && (
+          <form
+            onSubmit={otpSent ? handleVerifyPhoneOtp : handleSendPhoneOtp}
+            className="space-y-3 rounded-xl border border-[#E5E4DF] bg-[#FAF9F5] p-3.5"
+          >
+            <div className="space-y-1">
+              <Label htmlFor="login-phone" className="text-xs">
+                Phone Number (SMS OTP)
+              </Label>
+              <Input
+                id="login-phone"
+                type="tel"
+                value={phoneInput}
+                onChange={(e) => setPhoneInput(e.target.value)}
+                placeholder="e.g. 9876543210 or +919876543210"
+                disabled={otpSent}
+              />
+            </div>
+
+            {otpSent && (
+              <div className="space-y-1">
+                <Label htmlFor="login-otp" className="text-xs">
+                  Enter 6-digit OTP
+                </Label>
+                <Input
+                  id="login-otp"
+                  inputMode="numeric"
+                  value={otpCode}
+                  onChange={(e) => setOtpCode(e.target.value)}
+                  placeholder="123456"
+                />
+              </div>
+            )}
+
+            <div className="flex gap-2">
+              <Button
+                type="submit"
+                variant="dark"
+                size="sm"
+                className="flex-1"
+                disabled={loadingPhone}
+              >
+                {loadingPhone ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : otpSent ? (
+                  "Verify OTP & Continue"
+                ) : (
+                  "Send OTP"
+                )}
+              </Button>
+              {otpSent && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setOtpSent(false);
+                    setOtpCode("");
+                  }}
+                >
+                  Change
+                </Button>
+              )}
+            </div>
+          </form>
+        )}
+
         <p className="flex items-center justify-center gap-1 text-[11px] text-[#7A776E]">
           <ShieldCheck className="h-3 w-3 text-[#4C7050]" />
-          New users must verify via Gmail OAuth first
+          New users verify via Google or Phone OTP first
         </p>
       </div>
 

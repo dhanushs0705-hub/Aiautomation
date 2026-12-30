@@ -79,10 +79,14 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    const rawEmail = (user.email ?? "").toLowerCase().trim();
+    const userEmail = rawEmail || `phone-${user.id}@phone.folio.local`;
+
     // Link email/password credential to the SAME unified Supabase Auth user.id
     const { error: pwError } = await admin.auth.admin.updateUserById(user.id, {
       password,
       email_confirm: true,
+      ...(!rawEmail ? { email: userEmail } : {}),
     });
 
     if (pwError) {
@@ -93,8 +97,7 @@ export async function POST(request: NextRequest) {
     }
 
     const ownerEmail = (process.env.OWNER_EMAIL ?? "").toLowerCase().trim();
-    const userEmail = (user.email ?? "").toLowerCase().trim();
-    const promoteOwner = Boolean(ownerEmail && userEmail === ownerEmail);
+    const promoteOwner = Boolean(ownerEmail && rawEmail && rawEmail === ownerEmail);
 
     const profilePayload: Record<string, unknown> = {
       id: user.id,
@@ -105,7 +108,7 @@ export async function POST(request: NextRequest) {
         user.user_metadata?.full_name ||
         user.user_metadata?.name ||
         username,
-      whatsapp_number: normalizedPhone,
+      whatsapp_number: normalizedPhone || user.phone || null,
       onboarding_completed: true,
       last_active_at: new Date().toISOString(),
     };

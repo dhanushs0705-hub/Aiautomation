@@ -35,13 +35,14 @@ export const getCurrentAuthContext = cache(async (): Promise<{
     .eq("id", user.id)
     .maybeSingle<Profile>();
 
-  // If profile somehow doesn't exist yet, create it cleanly from Google metadata
+  // If profile somehow doesn't exist yet, create it cleanly from Google or Phone metadata
   let resolvedProfile = profile;
   if (!resolvedProfile) {
     const admin = createAdminSupabaseClient();
-    const email = (user.email ?? "").toLowerCase();
+    const rawEmail = (user.email ?? "").toLowerCase().trim();
+    const email = rawEmail || `phone-${user.id}@phone.folio.local`;
     const ownerEmail = (process.env.OWNER_EMAIL ?? "").toLowerCase().trim();
-    const isOwner = Boolean(ownerEmail && email === ownerEmail);
+    const isOwner = Boolean(ownerEmail && rawEmail && rawEmail === ownerEmail);
 
     const { data: created } = await admin
       .from("profiles")
@@ -52,8 +53,9 @@ export const getCurrentAuthContext = cache(async (): Promise<{
           full_name:
             user.user_metadata?.full_name ??
             user.user_metadata?.name ??
-            email.split("@")[0] ??
+            (rawEmail ? rawEmail.split("@")[0] : user.phone) ??
             "User",
+          whatsapp_number: user.phone ?? null,
           avatar_url: user.user_metadata?.avatar_url ?? null,
           role: isOwner ? "owner" : "user",
           is_allowed: true,

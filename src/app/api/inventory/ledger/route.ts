@@ -2,10 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { requireApiAuth } from "@/lib/supabase/auth-guard";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
-function esc(v: unknown) {
-  const s = String(v ?? "");
-  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-}
+import { escapeCsvCell as esc } from "@/lib/csv-cell";
 
 export async function GET(request: NextRequest) {
   const { context, response } = await requireApiAuth();
@@ -17,7 +14,7 @@ export async function GET(request: NextRequest) {
   if (exportType === "valuation") {
     const { data: levels } = await supabase
       .from("inv_levels")
-      .select("*, variant:inv_variants(sku, name, cost_price, selling_price, product:inv_products(name)), location:inv_locations(name, code)")
+      .select("*, variant:inv_variants!inv_levels_variant_id_fkey(sku, name, cost_price, selling_price, product:inv_products!inv_variants_product_id_fkey(name)), location:inv_locations!inv_levels_location_id_fkey(name, code)")
       .eq("user_id", context.userId);
 
     const headers = [
@@ -46,10 +43,10 @@ export async function GET(request: NextRequest) {
         phys,
         res,
         phys - res,
-        cost.toFixed(2),
-        (phys * cost).toFixed(2),
-        sell.toFixed(2),
-        (phys * sell).toFixed(2),
+        Number(cost.toFixed(2)),
+        Number((phys * cost).toFixed(2)),
+        Number(sell.toFixed(2)),
+        Number((phys * sell).toFixed(2)),
       ]
         .map(esc)
         .join(",");
@@ -66,7 +63,7 @@ export async function GET(request: NextRequest) {
 
   const { data: movements } = await supabase
     .from("inv_movements")
-    .select("*, variant:inv_variants(sku, name), location:inv_locations(name, code)")
+    .select("*, variant:inv_variants!inv_movements_variant_id_fkey(sku, name), location:inv_locations!inv_movements_location_id_fkey(name, code)")
     .eq("user_id", context.userId)
     .order("created_at", { ascending: false })
     .limit(500);

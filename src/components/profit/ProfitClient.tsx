@@ -54,7 +54,7 @@ const EXPENSE_CATEGORIES = [
 ];
 
 const PIE_COLORS = [
-  "#D97757",
+  "#B54708",
   "#2F855A",
   "#2B6CB0",
   "#B7791F",
@@ -323,8 +323,8 @@ export function ProfitClient() {
   if (needsMigration) {
     return (
       <div className="mx-auto max-w-2xl px-6 py-16">
-        <div className="rounded-2xl border border-[#E5E4DF] bg-white p-8 text-center shadow-sm">
-          <TrendingUp className="mx-auto mb-3 h-10 w-10 text-[#D97757]" />
+        <div className="rounded-2xl border border-[#E1E4E8] bg-white p-8 text-center shadow-sm">
+          <TrendingUp className="mx-auto mb-3 h-10 w-10 text-[#B54708]" />
           <h2 className="text-xl font-semibold text-[#1C1917]">
             Run Profit &amp; Investment Migration in Supabase
           </h2>
@@ -337,7 +337,7 @@ export function ProfitClient() {
           </p>
           <button
             onClick={fetchSummary}
-            className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#D97757] px-4 py-2 text-sm font-medium text-white hover:bg-[#c56747]"
+            className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#B54708] px-4 py-2 text-sm font-medium text-white hover:bg-[#c56747]"
           >
             <RefreshCw className="h-4 w-4" />
             Retry Connection
@@ -352,7 +352,7 @@ export function ProfitClient() {
   const isLoss = netProfitPaise < 0;
 
   return (
-    <div className="min-h-screen bg-[#FAF9F5] px-4 py-6 sm:px-8">
+    <div className="min-h-screen bg-[#FFFFFF] px-4 py-6 sm:px-8">
       <div className="mx-auto max-w-7xl space-y-6">
         {/* Header + Export */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -367,14 +367,14 @@ export function ProfitClient() {
           <div className="flex flex-wrap gap-2">
             <a
               href={exportUrl("pdf")}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E4DF] bg-white px-3.5 py-2 text-xs font-medium text-[#1C1917] hover:bg-[#FAF9F5]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E1E4E8] bg-white px-3.5 py-2 text-xs font-medium text-[#1C1917] hover:bg-[#FFFFFF]"
             >
-              <FileText className="h-4 w-4 text-[#D97757]" />
+              <FileText className="h-4 w-4 text-[#B54708]" />
               Export PDF
             </a>
             <a
               href={exportUrl("excel")}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E4DF] bg-white px-3.5 py-2 text-xs font-medium text-[#1C1917] hover:bg-[#FAF9F5]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E1E4E8] bg-white px-3.5 py-2 text-xs font-medium text-[#1C1917] hover:bg-[#FFFFFF]"
             >
               <FileSpreadsheet className="h-4 w-4 text-emerald-700" />
               Export Excel
@@ -383,7 +383,7 @@ export function ProfitClient() {
         </div>
 
         {/* Date Range Filters */}
-        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#E5E4DF] bg-white p-3">
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#E1E4E8] bg-white p-3">
           {(
             [
               { id: "today", label: "Today" },
@@ -412,14 +412,14 @@ export function ProfitClient() {
                 type="date"
                 value={customStart}
                 onChange={(e) => setCustomStart(e.target.value)}
-                className="rounded-lg border border-[#E5E4DF] px-2.5 py-1 text-xs"
+                className="rounded-lg border border-[#E1E4E8] px-2.5 py-1 text-xs"
               />
               <span className="text-xs text-[#6B6A65]">to</span>
               <input
                 type="date"
                 value={customEnd}
                 onChange={(e) => setCustomEnd(e.target.value)}
-                className="rounded-lg border border-[#E5E4DF] px-2.5 py-1 text-xs"
+                className="rounded-lg border border-[#E1E4E8] px-2.5 py-1 text-xs"
               />
             </div>
           )}
@@ -453,7 +453,7 @@ export function ProfitClient() {
 
         {/* 6 KPI Cards */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6">
-          <div className="rounded-xl border border-[#E5E4DF] bg-white p-4">
+          <div className="rounded-xl border border-[#E1E4E8] bg-white p-4">
             <p className="text-[11px] font-medium uppercase tracking-wide text-[#6B6A65]">
               Net Invested
             </p>
@@ -465,7 +465,7 @@ export function ProfitClient() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#E5E4DF] bg-white p-4">
+          <div className="rounded-xl border border-[#E1E4E8] bg-white p-4">
             <p className="text-[11px] font-medium uppercase tracking-wide text-[#6B6A65]">
               Revenue (excl. GST)
             </p>
@@ -477,7 +477,7 @@ export function ProfitClient() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#E5E4DF] bg-white p-4">
+          <div className="rounded-xl border border-[#E1E4E8] bg-white p-4">
             <p className="text-[11px] font-medium uppercase tracking-wide text-[#6B6A65]">
               Gross Profit
             </p>
@@ -497,7 +497,7 @@ export function ProfitClient() {
             className={`rounded-xl border p-4 ${
               isLoss
                 ? "border-rose-200 bg-rose-50/70"
-                : "border-[#E5E4DF] bg-white"
+                : "border-[#E1E4E8] bg-white"
             }`}
           >
             <p className="flex items-center gap-1 text-[11px] font-medium uppercase tracking-wide text-[#6B6A65]">
@@ -525,13 +525,13 @@ export function ProfitClient() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#E5E4DF] bg-white p-4">
+          <div className="rounded-xl border border-[#E1E4E8] bg-white p-4">
             <p className="text-[11px] font-medium uppercase tracking-wide text-[#6B6A65]">
               ROI %
             </p>
             <p
               className={`mt-1 font-mono text-xl font-semibold ${
-                (summary?.roiPercent ?? 0) < 0 ? "text-rose-700" : "text-[#D97757]"
+                (summary?.roiPercent ?? 0) < 0 ? "text-rose-700" : "text-[#B54708]"
               }`}
             >
               {(summary?.roiPercent ?? 0).toFixed(1)}%
@@ -541,7 +541,7 @@ export function ProfitClient() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#E5E4DF] bg-white p-4">
+          <div className="rounded-xl border border-[#E1E4E8] bg-white p-4">
             <p className="text-[11px] font-medium uppercase tracking-wide text-[#6B6A65]">
               Yet to Collect
             </p>
@@ -556,13 +556,13 @@ export function ProfitClient() {
 
         {/* Investment Recovered Progress Bar */}
         {summary && (
-          <div className="rounded-xl border border-[#E5E4DF] bg-white p-4">
+          <div className="rounded-xl border border-[#E1E4E8] bg-white p-4">
             <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
               <div className="flex items-center gap-2">
                 {summary.investmentRecovered ? (
                   <CheckCircle2 className="h-4 w-4 text-emerald-600" />
                 ) : (
-                  <Coins className="h-4 w-4 text-[#D97757]" />
+                  <Coins className="h-4 w-4 text-[#B54708]" />
                 )}
                 <span className="font-medium text-[#1C1917]">
                   Investment Recovered (Cumulative Net Profit vs Net Invested)
@@ -585,7 +585,7 @@ export function ProfitClient() {
                     ? "bg-rose-500"
                     : summary.investmentRecovered
                       ? "bg-emerald-600"
-                      : "bg-[#D97757]"
+                      : "bg-[#B54708]"
                 }`}
                 style={{
                   width: `${Math.max(0, Math.min(100, summary.recoveryPercent))}%`,
@@ -596,7 +596,7 @@ export function ProfitClient() {
         )}
 
         {/* Sub-tabs */}
-        <div className="flex flex-wrap gap-2 border-b border-[#E5E4DF]">
+        <div className="flex flex-wrap gap-2 border-b border-[#E1E4E8]">
           {[
             { id: "overview", label: "Charts & P&L", icon: TrendingUp },
             { id: "capital", label: "Investments & Withdrawals", icon: Wallet },
@@ -611,7 +611,7 @@ export function ProfitClient() {
                 onClick={() => setActiveTab(t.id as typeof activeTab)}
                 className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium ${
                   active
-                    ? "border-[#D97757] text-[#1C1917]"
+                    ? "border-[#B54708] text-[#1C1917]"
                     : "border-transparent text-[#6B6A65] hover:text-[#1C1917]"
                 }`}
               >
@@ -625,7 +625,7 @@ export function ProfitClient() {
         {/* TAB 1: OVERVIEW CHARTS */}
         {activeTab === "overview" && (
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            <div className="rounded-xl border border-[#E5E4DF] bg-white p-5 lg:col-span-7">
+            <div className="rounded-xl border border-[#E1E4E8] bg-white p-5 lg:col-span-7">
               <h3 className="text-sm font-semibold text-[#1C1917]">
                 Monthly Revenue vs Net Profit (₹)
               </h3>
@@ -652,7 +652,7 @@ export function ProfitClient() {
                       <XAxis dataKey="month" tick={{ fontSize: 11 }} />
                       <YAxis tick={{ fontSize: 11 }} />
                       <Tooltip />
-                      <Bar dataKey="Revenue" fill="#D97757" radius={[4, 4, 0, 0]} />
+                      <Bar dataKey="Revenue" fill="#B54708" radius={[4, 4, 0, 0]} />
                       <Bar dataKey="Net Profit" fill="#2F855A" radius={[4, 4, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
@@ -660,7 +660,7 @@ export function ProfitClient() {
               )}
             </div>
 
-            <div className="rounded-xl border border-[#E5E4DF] bg-white p-5 lg:col-span-5">
+            <div className="rounded-xl border border-[#E1E4E8] bg-white p-5 lg:col-span-5">
               <h3 className="text-sm font-semibold text-[#1C1917]">
                 Expense Breakdown
               </h3>
@@ -726,7 +726,7 @@ export function ProfitClient() {
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             <form
               onSubmit={handleSaveCapital}
-              className="space-y-3 rounded-xl border border-[#E5E4DF] bg-white p-5 lg:col-span-5"
+              className="space-y-3 rounded-xl border border-[#E1E4E8] bg-white p-5 lg:col-span-5"
             >
               <h3 className="text-sm font-semibold text-[#1C1917]">
                 Record Capital Entry
@@ -752,7 +752,7 @@ export function ProfitClient() {
                       className={`inline-flex items-center justify-center gap-1 rounded-lg px-2 py-2 text-xs font-medium ${
                         txType === t.id
                           ? "bg-[#1C1917] text-white"
-                          : "border border-[#E5E4DF] bg-[#FAF9F5] text-[#5C5B57]"
+                          : "border border-[#E1E4E8] bg-[#FFFFFF] text-[#5C5B57]"
                       }`}
                     >
                       <Icon className="h-3.5 w-3.5" />
@@ -766,7 +766,7 @@ export function ProfitClient() {
                 <select
                   value={txSource}
                   onChange={(e) => setTxSource(e.target.value as CapitalSourceType)}
-                  className="rounded-lg border border-[#E5E4DF] px-3 py-2 text-sm"
+                  className="rounded-lg border border-[#E1E4E8] px-3 py-2 text-sm"
                 >
                   <option value="own_money">Own Money</option>
                   <option value="loan">Loan</option>
@@ -780,7 +780,7 @@ export function ProfitClient() {
                   value={txAmount}
                   onChange={(e) => setTxAmount(e.target.value)}
                   placeholder="Amount (₹)"
-                  className="rounded-lg border border-[#E5E4DF] px-3 py-2 font-mono text-sm"
+                  className="rounded-lg border border-[#E1E4E8] px-3 py-2 font-mono text-sm"
                 />
               </div>
 
@@ -788,31 +788,31 @@ export function ProfitClient() {
                 type="date"
                 value={txDate}
                 onChange={(e) => setTxDate(e.target.value)}
-                className="w-full rounded-lg border border-[#E5E4DF] px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-[#E1E4E8] px-3 py-2 text-sm"
               />
               <input
                 value={txPurpose}
                 onChange={(e) => setTxPurpose(e.target.value)}
                 placeholder="Purpose (e.g. Initial stock capital)"
-                className="w-full rounded-lg border border-[#E5E4DF] px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-[#E1E4E8] px-3 py-2 text-sm"
               />
               <input
                 value={txAttachment}
                 onChange={(e) => setTxAttachment(e.target.value)}
                 placeholder="Attachment URL (optional)"
-                className="w-full rounded-lg border border-[#E5E4DF] px-3 py-2 text-xs"
+                className="w-full rounded-lg border border-[#E1E4E8] px-3 py-2 text-xs"
               />
               <button
                 type="submit"
                 disabled={savingCap}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#D97757] px-4 py-2 text-sm font-medium text-white hover:bg-[#c56747]"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#B54708] px-4 py-2 text-sm font-medium text-white hover:bg-[#c56747]"
               >
                 <Plus className="h-4 w-4" />
                 {savingCap ? "Saving..." : "Save Capital Entry"}
               </button>
             </form>
 
-            <div className="rounded-xl border border-[#E5E4DF] bg-white p-5 lg:col-span-7">
+            <div className="rounded-xl border border-[#E1E4E8] bg-white p-5 lg:col-span-7">
               <div className="mb-3 flex items-center justify-between text-xs text-[#6B6A65]">
                 <h3 className="text-sm font-semibold text-[#1C1917]">
                   Capital History
@@ -875,7 +875,7 @@ export function ProfitClient() {
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             <form
               onSubmit={handleSaveProduct}
-              className="space-y-3 rounded-xl border border-[#E5E4DF] bg-white p-5 lg:col-span-4"
+              className="space-y-3 rounded-xl border border-[#E1E4E8] bg-white p-5 lg:col-span-4"
             >
               <h3 className="text-sm font-semibold text-[#1C1917]">
                 {prodId ? "Edit Product Cost" : "Add Product & Cost Price"}
@@ -888,13 +888,13 @@ export function ProfitClient() {
                 value={prodName}
                 onChange={(e) => setProdName(e.target.value)}
                 placeholder="Product Name *"
-                className="w-full rounded-lg border border-[#E5E4DF] px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-[#E1E4E8] px-3 py-2 text-sm"
               />
               <input
                 value={prodSku}
                 onChange={(e) => setProdSku(e.target.value)}
                 placeholder="SKU (optional)"
-                className="w-full rounded-lg border border-[#E5E4DF] px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-[#E1E4E8] px-3 py-2 text-sm"
               />
               <div className="grid grid-cols-2 gap-3">
                 <div>
@@ -906,7 +906,7 @@ export function ProfitClient() {
                     required
                     value={prodCost}
                     onChange={(e) => setProdCost(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-[#E5E4DF] px-3 py-2 font-mono text-sm"
+                    className="mt-1 w-full rounded-lg border border-[#E1E4E8] px-3 py-2 font-mono text-sm"
                   />
                 </div>
                 <div>
@@ -918,7 +918,7 @@ export function ProfitClient() {
                     required
                     value={prodSell}
                     onChange={(e) => setProdSell(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-[#E5E4DF] px-3 py-2 font-mono text-sm"
+                    className="mt-1 w-full rounded-lg border border-[#E1E4E8] px-3 py-2 font-mono text-sm"
                   />
                 </div>
               </div>
@@ -930,19 +930,19 @@ export function ProfitClient() {
                   min="0"
                   value={prodStock}
                   onChange={(e) => setProdStock(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[#E5E4DF] px-3 py-2 font-mono text-sm"
+                  className="mt-1 w-full rounded-lg border border-[#E1E4E8] px-3 py-2 font-mono text-sm"
                 />
               </div>
               <button
                 type="submit"
                 disabled={savingProd}
-                className="w-full rounded-lg bg-[#D97757] px-4 py-2 text-sm font-medium text-white hover:bg-[#c56747]"
+                className="w-full rounded-lg bg-[#B54708] px-4 py-2 text-sm font-medium text-white hover:bg-[#c56747]"
               >
                 {savingProd ? "Saving..." : prodId ? "Update Product" : "Save Product"}
               </button>
             </form>
 
-            <div className="rounded-xl border border-[#E5E4DF] bg-white p-5 lg:col-span-8">
+            <div className="rounded-xl border border-[#E1E4E8] bg-white p-5 lg:col-span-8">
               <h3 className="mb-3 text-sm font-semibold text-[#1C1917]">
                 Product Cost List ({products.length})
               </h3>
@@ -954,7 +954,7 @@ export function ProfitClient() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm">
                     <thead>
-                      <tr className="border-b border-[#E5E4DF] text-xs text-[#6B6A65]">
+                      <tr className="border-b border-[#E1E4E8] text-xs text-[#6B6A65]">
                         <th className="py-2">Product</th>
                         <th className="py-2 text-right">Cost</th>
                         <th className="py-2 text-right">Selling</th>
@@ -998,7 +998,7 @@ export function ProfitClient() {
                                   setProdSell(String(paiseToRupees(p.selling_price_paise)));
                                   setProdStock(String(p.stock_qty));
                                 }}
-                                className="mr-2 text-xs text-[#D97757] hover:underline"
+                                className="mr-2 text-xs text-[#B54708] hover:underline"
                               >
                                 Edit
                               </button>
@@ -1025,7 +1025,7 @@ export function ProfitClient() {
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             <form
               onSubmit={handleSaveExpense}
-              className="space-y-3 rounded-xl border border-[#E5E4DF] bg-white p-5 lg:col-span-5"
+              className="space-y-3 rounded-xl border border-[#E1E4E8] bg-white p-5 lg:col-span-5"
             >
               <h3 className="text-sm font-semibold text-[#1C1917]">
                 Record Operating Expense
@@ -1038,7 +1038,7 @@ export function ProfitClient() {
                 <select
                   value={expCategory}
                   onChange={(e) => setExpCategory(e.target.value)}
-                  className="rounded-lg border border-[#E5E4DF] px-3 py-2 text-sm"
+                  className="rounded-lg border border-[#E1E4E8] px-3 py-2 text-sm"
                 >
                   {EXPENSE_CATEGORIES.map((c) => (
                     <option key={c} value={c}>
@@ -1054,7 +1054,7 @@ export function ProfitClient() {
                   value={expAmount}
                   onChange={(e) => setExpAmount(e.target.value)}
                   placeholder="Amount (₹)"
-                  className="rounded-lg border border-[#E5E4DF] px-3 py-2 font-mono text-sm"
+                  className="rounded-lg border border-[#E1E4E8] px-3 py-2 font-mono text-sm"
                 />
               </div>
 
@@ -1062,13 +1062,13 @@ export function ProfitClient() {
                 type="date"
                 value={expDate}
                 onChange={(e) => setExpDate(e.target.value)}
-                className="w-full rounded-lg border border-[#E5E4DF] px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-[#E1E4E8] px-3 py-2 text-sm"
               />
               <input
                 value={expNote}
                 onChange={(e) => setExpNote(e.target.value)}
                 placeholder="Note (optional)"
-                className="w-full rounded-lg border border-[#E5E4DF] px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-[#E1E4E8] px-3 py-2 text-sm"
               />
 
               {uploadedBills.length > 0 && (
@@ -1088,7 +1088,7 @@ export function ProfitClient() {
                         setExpNote(bill.vendor_name);
                       }
                     }}
-                    className="mt-1 w-full rounded-lg border border-[#E5E4DF] px-3 py-2 text-xs"
+                    className="mt-1 w-full rounded-lg border border-[#E1E4E8] px-3 py-2 text-xs"
                   >
                     <option value="">None (manual expense)</option>
                     {uploadedBills.map((b) => (
@@ -1108,13 +1108,13 @@ export function ProfitClient() {
               <button
                 type="submit"
                 disabled={savingExp}
-                className="w-full rounded-lg bg-[#D97757] px-4 py-2 text-sm font-medium text-white hover:bg-[#c56747]"
+                className="w-full rounded-lg bg-[#B54708] px-4 py-2 text-sm font-medium text-white hover:bg-[#c56747]"
               >
                 {savingExp ? "Saving..." : "Save Expense"}
               </button>
             </form>
 
-            <div className="rounded-xl border border-[#E5E4DF] bg-white p-5 lg:col-span-7">
+            <div className="rounded-xl border border-[#E1E4E8] bg-white p-5 lg:col-span-7">
               <h3 className="mb-3 text-sm font-semibold text-[#1C1917]">
                 Expense History ({expenses.length})
               </h3>

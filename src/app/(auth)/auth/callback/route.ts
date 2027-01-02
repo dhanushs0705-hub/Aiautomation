@@ -2,27 +2,20 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 
-function getPublicOrigin(request: NextRequest): string {
-  const url = new URL(request.url);
-  const forwardedHost = request.headers.get("x-forwarded-host");
-  const forwardedProto = request.headers.get("x-forwarded-proto") || "https";
-  if (forwardedHost && process.env.NODE_ENV !== "development") {
-    return `${forwardedProto}://${forwardedHost}`;
-  }
-  return url.origin;
-}
+import { configuredAppOrigin, hasVerifiedGoogleIdentity, safeNextPath } from "@/lib/auth-policy";
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
-  const origin = getPublicOrigin(request);
+  const origin = configuredAppOrigin(process.env.NEXT_PUBLIC_APP_URL, process.env.NODE_ENV === "development" ? request.nextUrl.origin : undefined);
+  if (!origin) return NextResponse.json({ error: "Application origin is not configured." }, { status: 503 });
   const code = searchParams.get("code");
   const oauthError =
     searchParams.get("error_description") || searchParams.get("error");
-  const next = searchParams.get("next") || "/upload";
+  const next = safeNextPath(searchParams.get("next"));
 
   if (oauthError) {
     return NextResponse.redirect(
-      `${origin}/login?error=${encodeURIComponent(oauthError)}`
+      `${origin}/login?error=${encodeURIComponent("Google sign-in was not completed. Please try again.")}`
     );
   }
 
@@ -76,18 +69,14 @@ export async function GET(request: NextRequest) {
   if (error || !sessionData.user) {
     return NextResponse.redirect(
       `${origin}/login?error=${encodeURIComponent(
-        error?.message || "oauth_failed"
+        "Unable to complete sign-in. Please try again."
       )}`
     );
   }
 
   const user = sessionData.user;
   const email = (user.email ?? "").toLowerCase().trim();
-  const provider = user.app_metadata?.provider;
-  const identities = user.identities ?? [];
-  const hasGoogleIdentity =
-    provider === "google" ||
-    identities.some((id) => id.provider === "google");
+  const hasGoogleIdentity = hasVerifiedGoogleIdentity(user);
 
   // Enforce Gmail/Google OAuth for initial sign-up
   if (!hasGoogleIdentity) {
@@ -103,12 +92,13 @@ export async function GET(request: NextRequest) {
   const ownerEmail = (process.env.OWNER_EMAIL ?? "").toLowerCase().trim();
   const isOwnerEmail = Boolean(ownerEmail && email === ownerEmail);
 
-  const { data: existingProfile } = await admin
+  const { data: existingProfile, error: profileLookupError } = await admin
     .from("profiles")
     .select("*")
     .eq("id", user.id)
     .maybeSingle();
 
+  if (profileLookupError) return redirectWithCookies(`${origin}/login?error=Profile%20unavailable`);
   if (!existingProfile) {
     await admin.from("profiles").insert({
       id: user.id,
@@ -141,8 +131,7 @@ export async function GET(request: NextRequest) {
     }
 
     if (existingProfile.onboarding_completed && existingProfile.username) {
-      const safeNext = next.startsWith("/") ? next : "/upload";
-      return redirectWithCookies(`${origin}${safeNext}`);
+      return redirectWithCookies(`${origin}${next}`);
     }
   }
 

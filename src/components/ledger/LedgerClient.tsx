@@ -736,8 +736,8 @@ export function LedgerClient({
   if (needsMigration) {
     return (
       <div className="mx-auto max-w-2xl px-6 py-16">
-        <div className="rounded-2xl border border-[#E5E4DF] bg-white p-8 text-center shadow-sm">
-          <BookOpen className="mx-auto mb-3 h-10 w-10 text-[#D97757]" />
+        <div className="rounded-2xl border border-[#E1E4E8] bg-white p-8 text-center shadow-sm">
+          <BookOpen className="mx-auto mb-3 h-10 w-10 text-[#B54708]" />
           <h2 className="text-xl font-semibold text-[#1C1917]">
             Run Ledger Migration in Supabase
           </h2>
@@ -750,7 +750,7 @@ export function LedgerClient({
           </p>
           <button
             onClick={fetchParties}
-            className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#D97757] px-4 py-2 text-sm font-medium text-white hover:bg-[#c56747]"
+            className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#B54708] px-4 py-2 text-sm font-medium text-white hover:bg-[#c56747]"
           >
             <RefreshCw className="h-4 w-4" />
             Retry Connection
@@ -761,7 +761,7 @@ export function LedgerClient({
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF9F5] px-4 py-6 sm:px-8">
+    <div className="min-h-screen bg-[#FFFFFF] px-4 py-6 sm:px-8">
       <div className="mx-auto max-w-7xl space-y-6">
         {/* Header */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -776,7 +776,7 @@ export function LedgerClient({
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => openPartyModal()}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#D97757] px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-[#c56747]"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#B54708] px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-[#c56747]"
             >
               <Plus className="h-4 w-4" />
               Add Party
@@ -786,7 +786,7 @@ export function LedgerClient({
 
         {/* KPI Cards */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-xl border border-[#E5E4DF] bg-white p-4">
+          <div className="rounded-xl border border-[#E1E4E8] bg-white p-4">
             <p className="text-xs font-medium uppercase tracking-wide text-[#6B6A65]">
               Total to Receive
             </p>
@@ -794,7 +794,7 @@ export function LedgerClient({
               {formatPaise(summary.totalToReceivePaise)}
             </p>
           </div>
-          <div className="rounded-xl border border-[#E5E4DF] bg-white p-4">
+          <div className="rounded-xl border border-[#E1E4E8] bg-white p-4">
             <p className="text-xs font-medium uppercase tracking-wide text-[#6B6A65]">
               Total to Pay
             </p>
@@ -802,7 +802,7 @@ export function LedgerClient({
               {formatPaise(summary.totalToPayPaise)}
             </p>
           </div>
-          <div className="rounded-xl border border-[#E5E4DF] bg-white p-4">
+          <div className="rounded-xl border border-[#E1E4E8] bg-white p-4">
             <p className="text-xs font-medium uppercase tracking-wide text-[#6B6A65]">
               Net Balance
             </p>
@@ -815,7 +815,7 @@ export function LedgerClient({
               {formatPaise(Math.abs(summary.netBalancePaise))}
             </p>
           </div>
-          <div className="rounded-xl border border-[#E5E4DF] bg-white p-4">
+          <div className="rounded-xl border border-[#E1E4E8] bg-white p-4">
             <p className="text-xs font-medium uppercase tracking-wide text-[#6B6A65]">
               Overdue Receivable
             </p>
@@ -854,7 +854,7 @@ export function LedgerClient({
         )}
 
         {/* Sub-tabs */}
-        <div className="flex gap-2 border-b border-[#E5E4DF]">
+        <div className="flex gap-2 border-b border-[#E1E4E8]">
           {[
             { id: "parties", label: "Parties & Entries", icon: Users },
             { id: "invoices", label: "Invoice Links", icon: Link2 },
@@ -868,7 +868,7 @@ export function LedgerClient({
                 onClick={() => setActiveTab(t.id as typeof activeTab)}
                 className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium transition-colors ${
                   active
-                    ? "border-[#D97757] text-[#1C1917]"
+                    ? "border-[#B54708] text-[#1C1917]"
                     : "border-transparent text-[#6B6A65] hover:text-[#1C1917]"
                 }`}
               >
@@ -883,7 +883,7 @@ export function LedgerClient({
         {activeTab === "parties" && (
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             {/* Left Sidebar: Party List */}
-            <div className="rounded-xl border border-[#E5E4DF] bg-white p-4 lg:col-span-4">
+            <div className="rounded-xl border border-[#E1E4E8] bg-white p-4 lg:col-span-4">
               <div className="space-y-3">
                 <div className="relative">
                   <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#8A8882]" />
@@ -891,7 +891,7 @@ export function LedgerClient({
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Search party, phone, GSTIN..."
-                    className="w-full rounded-lg border border-[#E5E4DF] bg-[#FAF9F5] py-2 pl-9 pr-3 text-sm outline-none focus:border-[#D97757]"
+                    className="w-full rounded-lg border border-[#E1E4E8] bg-[#FFFFFF] py-2 pl-9 pr-3 text-sm outline-none focus:border-[#B54708]"
                   />
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -916,7 +916,7 @@ export function LedgerClient({
                   <select
                     value={sortMode}
                     onChange={(e) => setSortMode(e.target.value as typeof sortMode)}
-                    className="rounded border border-[#E5E4DF] bg-white px-2 py-1 text-xs"
+                    className="rounded border border-[#E1E4E8] bg-white px-2 py-1 text-xs"
                   >
                     <option value="balance_desc">Sort: Highest Balance</option>
                     <option value="overdue_desc">Sort: Most Overdue</option>
@@ -945,8 +945,8 @@ export function LedgerClient({
                         onClick={() => setSelectedPartyId(p.id)}
                         className={`w-full rounded-lg border p-3 text-left transition-all ${
                           active
-                            ? "border-[#D97757] bg-[#FDF8F5]"
-                            : "border-[#E5E4DF] bg-white hover:bg-[#FAF9F5]"
+                            ? "border-[#B54708] bg-[#FDF8F5]"
+                            : "border-[#E1E4E8] bg-white hover:bg-[#FFFFFF]"
                         }`}
                       >
                         <div className="flex items-start justify-between gap-2">
@@ -993,13 +993,13 @@ export function LedgerClient({
             {/* Right Canvas: Selected Party Ledger */}
             <div className="space-y-4 lg:col-span-8">
               {!selectedParty ? (
-                <div className="rounded-xl border border-[#E5E4DF] bg-white p-12 text-center text-sm text-[#6B6A65]">
+                <div className="rounded-xl border border-[#E1E4E8] bg-white p-12 text-center text-sm text-[#6B6A65]">
                   Select a customer or supplier on the left, or add a new party.
                 </div>
               ) : (
                 <>
                   {/* Party Header */}
-                  <div className="rounded-xl border border-[#E5E4DF] bg-white p-5">
+                  <div className="rounded-xl border border-[#E1E4E8] bg-white p-5">
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                       <div>
                         <div className="flex items-center gap-2">
@@ -1023,21 +1023,21 @@ export function LedgerClient({
                       <div className="flex flex-wrap items-center gap-2">
                         <button
                           onClick={() => openReminder(selectedParty)}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E4DF] bg-white px-3 py-1.5 text-xs font-medium text-[#1C1917] hover:bg-[#FAF9F5]"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E1E4E8] bg-white px-3 py-1.5 text-xs font-medium text-[#1C1917] hover:bg-[#FFFFFF]"
                         >
                           <MessageCircle className="h-3.5 w-3.5 text-emerald-600" />
                           Remind / UPI QR
                         </button>
                         <button
                           onClick={() => openPartyModal(selectedParty)}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E4DF] bg-white px-3 py-1.5 text-xs font-medium text-[#1C1917] hover:bg-[#FAF9F5]"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E1E4E8] bg-white px-3 py-1.5 text-xs font-medium text-[#1C1917] hover:bg-[#FFFFFF]"
                         >
                           <Edit3 className="h-3.5 w-3.5" />
                           Edit
                         </button>
                         <button
                           onClick={() => handleArchiveToggle(selectedParty)}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E4DF] bg-white px-3 py-1.5 text-xs font-medium text-[#6B6A65] hover:bg-[#FAF9F5]"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E1E4E8] bg-white px-3 py-1.5 text-xs font-medium text-[#6B6A65] hover:bg-[#FFFFFF]"
                         >
                           <Archive className="h-3.5 w-3.5" />
                           {selectedParty.is_archived ? "Restore" : "Archive"}
@@ -1048,7 +1048,7 @@ export function LedgerClient({
                     {/* Quick Entry + Voice Mic */}
                     <form
                       onSubmit={handleAddEntry}
-                      className="mt-5 rounded-xl border border-[#E5E4DF] bg-[#FAF9F5] p-4"
+                      className="mt-5 rounded-xl border border-[#E1E4E8] bg-[#FFFFFF] p-4"
                     >
                       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                         <div className="flex gap-2">
@@ -1058,7 +1058,7 @@ export function LedgerClient({
                             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold ${
                               entryDirection === "you_gave"
                                 ? "bg-rose-600 text-white"
-                                : "border border-[#E5E4DF] bg-white text-[#5C5B57]"
+                                : "border border-[#E1E4E8] bg-white text-[#5C5B57]"
                             }`}
                           >
                             <ArrowUpRight className="h-3.5 w-3.5" />
@@ -1070,7 +1070,7 @@ export function LedgerClient({
                             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold ${
                               entryDirection === "you_got"
                                 ? "bg-emerald-600 text-white"
-                                : "border border-[#E5E4DF] bg-white text-[#5C5B57]"
+                                : "border border-[#E1E4E8] bg-white text-[#5C5B57]"
                             }`}
                           >
                             <ArrowDownLeft className="h-3.5 w-3.5" />
@@ -1086,7 +1086,7 @@ export function LedgerClient({
                           className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium ${
                             recording
                               ? "animate-pulse bg-rose-600 text-white"
-                              : "border border-[#D97757] bg-white text-[#D97757] hover:bg-[#FDF8F5]"
+                              : "border border-[#B54708] bg-white text-[#B54708] hover:bg-[#FDF8F5]"
                           }`}
                         >
                           {parsingVoice ? (
@@ -1117,18 +1117,18 @@ export function LedgerClient({
                           value={entryAmount}
                           onChange={(e) => setEntryAmount(e.target.value)}
                           placeholder="Amount (₹)"
-                          className="rounded-lg border border-[#E5E4DF] bg-white px-3 py-2 font-mono text-sm outline-none focus:border-[#D97757]"
+                          className="rounded-lg border border-[#E1E4E8] bg-white px-3 py-2 font-mono text-sm outline-none focus:border-[#B54708]"
                         />
                         <input
                           type="date"
                           value={entryDate}
                           onChange={(e) => setEntryDate(e.target.value)}
-                          className="rounded-lg border border-[#E5E4DF] bg-white px-3 py-2 text-sm outline-none focus:border-[#D97757]"
+                          className="rounded-lg border border-[#E1E4E8] bg-white px-3 py-2 text-sm outline-none focus:border-[#B54708]"
                         />
                         <select
                           value={entryMode}
                           onChange={(e) => setEntryMode(e.target.value as LedgerPaymentMode)}
-                          className="rounded-lg border border-[#E5E4DF] bg-white px-3 py-2 text-sm outline-none focus:border-[#D97757]"
+                          className="rounded-lg border border-[#E1E4E8] bg-white px-3 py-2 text-sm outline-none focus:border-[#B54708]"
                         >
                           <option value="cash">Cash</option>
                           <option value="upi">UPI</option>
@@ -1139,7 +1139,7 @@ export function LedgerClient({
                           value={entryNote}
                           onChange={(e) => setEntryNote(e.target.value)}
                           placeholder="Note (optional)"
-                          className="rounded-lg border border-[#E5E4DF] bg-white px-3 py-2 text-sm outline-none focus:border-[#D97757]"
+                          className="rounded-lg border border-[#E1E4E8] bg-white px-3 py-2 text-sm outline-none focus:border-[#B54708]"
                         />
                       </div>
 
@@ -1148,7 +1148,7 @@ export function LedgerClient({
                           value={entryAttachment}
                           onChange={(e) => setEntryAttachment(e.target.value)}
                           placeholder="Optional bill attachment URL"
-                          className="flex-1 rounded-lg border border-[#E5E4DF] bg-white px-3 py-1.5 text-xs outline-none focus:border-[#D97757]"
+                          className="flex-1 rounded-lg border border-[#E1E4E8] bg-white px-3 py-1.5 text-xs outline-none focus:border-[#B54708]"
                         />
                         <button
                           type="submit"
@@ -1163,7 +1163,7 @@ export function LedgerClient({
                   </div>
 
                   {/* Running Ledger Table */}
-                  <div className="rounded-xl border border-[#E5E4DF] bg-white p-5">
+                  <div className="rounded-xl border border-[#E1E4E8] bg-white p-5">
                     <div className="mb-3 flex items-center justify-between">
                       <h3 className="text-sm font-semibold text-[#1C1917]">
                         Transaction History
@@ -1190,7 +1190,7 @@ export function LedgerClient({
                       <div className="overflow-x-auto">
                         <table className="w-full text-left text-sm">
                           <thead>
-                            <tr className="border-b border-[#E5E4DF] text-xs text-[#6B6A65]">
+                            <tr className="border-b border-[#E1E4E8] text-xs text-[#6B6A65]">
                               <th className="py-2 pr-3">Date</th>
                               <th className="py-2 pr-3">Details</th>
                               <th className="py-2 pr-3 text-right">You Gave</th>
@@ -1255,7 +1255,7 @@ export function LedgerClient({
                     )}
 
                     {showAudits && audits.length > 0 && (
-                      <div className="mt-4 border-t border-[#E5E4DF] pt-4">
+                      <div className="mt-4 border-t border-[#E1E4E8] pt-4">
                         <h4 className="mb-2 text-xs font-semibold uppercase text-[#6B6A65]">
                           Entry Edit &amp; Cancellation Audit Trail
                         </h4>
@@ -1263,7 +1263,7 @@ export function LedgerClient({
                           {audits.map((a) => (
                             <div
                               key={a.id}
-                              className="flex items-center justify-between rounded bg-[#FAF9F5] px-3 py-1.5"
+                              className="flex items-center justify-between rounded bg-[#FFFFFF] px-3 py-1.5"
                             >
                               <span>
                                 <strong className="uppercase">{a.action}</strong>{" "}
@@ -1288,7 +1288,7 @@ export function LedgerClient({
         {activeTab === "invoices" && (
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             {/* Created Invoices -> Customer Receivables */}
-            <div className="rounded-xl border border-[#E5E4DF] bg-white p-5">
+            <div className="rounded-xl border border-[#E1E4E8] bg-white p-5">
               <h3 className="text-base font-semibold text-[#1C1917]">
                 Created Sales Invoices (Receivables)
               </h3>
@@ -1313,7 +1313,7 @@ export function LedgerClient({
                     return (
                       <div
                         key={inv.id}
-                        className="rounded-lg border border-[#E5E4DF] p-3.5"
+                        className="rounded-lg border border-[#E1E4E8] p-3.5"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div>
@@ -1360,7 +1360,7 @@ export function LedgerClient({
                                     [inv.id]: e.target.value,
                                   }))
                                 }
-                                className="rounded border border-[#E5E4DF] px-2 py-1 text-xs"
+                                className="rounded border border-[#E1E4E8] px-2 py-1 text-xs"
                               >
                                 <option value="">Auto-match / create customer</option>
                                 {parties.map((p) => (
@@ -1374,7 +1374,7 @@ export function LedgerClient({
                                 onClick={() =>
                                   handleLinkInvoice("created_invoice", inv.id)
                                 }
-                                className="rounded-lg bg-[#D97757] px-3 py-1 text-xs font-medium text-white hover:bg-[#c56747]"
+                                className="rounded-lg bg-[#B54708] px-3 py-1 text-xs font-medium text-white hover:bg-[#c56747]"
                               >
                                 Add Receivable
                               </button>
@@ -1392,7 +1392,7 @@ export function LedgerClient({
                                 );
                                 setPayPartyId(matched?.id ?? parties[0]?.id ?? "");
                               }}
-                              className="ml-auto rounded-lg border border-[#E5E4DF] bg-[#FAF9F5] px-3 py-1 text-xs font-medium text-[#1C1917] hover:bg-[#F0EFEA]"
+                              className="ml-auto rounded-lg border border-[#E1E4E8] bg-[#FFFFFF] px-3 py-1 text-xs font-medium text-[#1C1917] hover:bg-[#F0EFEA]"
                             >
                               Record Payment ({formatPaise(duePaise)} due)
                             </button>
@@ -1406,7 +1406,7 @@ export function LedgerClient({
             </div>
 
             {/* Uploaded Bills -> Supplier Payables */}
-            <div className="rounded-xl border border-[#E5E4DF] bg-white p-5">
+            <div className="rounded-xl border border-[#E1E4E8] bg-white p-5">
               <h3 className="text-base font-semibold text-[#1C1917]">
                 Uploaded Bills (Supplier Payables)
               </h3>
@@ -1428,7 +1428,7 @@ export function LedgerClient({
                   {uploadedBills.map((bill) => (
                     <div
                       key={bill.id}
-                      className="rounded-lg border border-[#E5E4DF] p-3.5"
+                      className="rounded-lg border border-[#E1E4E8] p-3.5"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div>
@@ -1460,7 +1460,7 @@ export function LedgerClient({
                                   [bill.id]: e.target.value,
                                 }))
                               }
-                              className="rounded border border-[#E5E4DF] px-2 py-1 text-xs"
+                              className="rounded border border-[#E1E4E8] px-2 py-1 text-xs"
                             >
                               <option value="">Auto-match / create supplier</option>
                               {parties.map((p) => (
@@ -1474,7 +1474,7 @@ export function LedgerClient({
                               onClick={() =>
                                 handleLinkInvoice("uploaded_bill", bill.id, false)
                               }
-                              className="rounded-lg border border-[#E5E4DF] bg-white px-3 py-1 text-xs font-medium text-[#1C1917] hover:bg-[#FAF9F5]"
+                              className="rounded-lg border border-[#E1E4E8] bg-white px-3 py-1 text-xs font-medium text-[#1C1917] hover:bg-[#FFFFFF]"
                             >
                               Add Payable
                             </button>
@@ -1502,7 +1502,7 @@ export function LedgerClient({
         {activeTab === "reports" && (
           <div className="space-y-6">
             {/* Filters & Export Bar */}
-            <div className="flex flex-col gap-3 rounded-xl border border-[#E5E4DF] bg-white p-4 sm:flex-row sm:items-end sm:justify-between">
+            <div className="flex flex-col gap-3 rounded-xl border border-[#E1E4E8] bg-white p-4 sm:flex-row sm:items-end sm:justify-between">
               <div className="flex flex-wrap items-end gap-3">
                 <div>
                   <label className="block text-xs font-medium text-[#6B6A65]">
@@ -1512,7 +1512,7 @@ export function LedgerClient({
                     type="date"
                     value={reportStartDate}
                     onChange={(e) => setReportStartDate(e.target.value)}
-                    className="mt-1 rounded-lg border border-[#E5E4DF] px-3 py-1.5 text-sm"
+                    className="mt-1 rounded-lg border border-[#E1E4E8] px-3 py-1.5 text-sm"
                   />
                 </div>
                 <div>
@@ -1523,7 +1523,7 @@ export function LedgerClient({
                     type="date"
                     value={reportEndDate}
                     onChange={(e) => setReportEndDate(e.target.value)}
-                    className="mt-1 rounded-lg border border-[#E5E4DF] px-3 py-1.5 text-sm"
+                    className="mt-1 rounded-lg border border-[#E1E4E8] px-3 py-1.5 text-sm"
                   />
                 </div>
                 <div>
@@ -1533,7 +1533,7 @@ export function LedgerClient({
                   <select
                     value={reportPartyId}
                     onChange={(e) => setReportPartyId(e.target.value)}
-                    className="mt-1 rounded-lg border border-[#E5E4DF] px-3 py-1.5 text-sm"
+                    className="mt-1 rounded-lg border border-[#E1E4E8] px-3 py-1.5 text-sm"
                   >
                     <option value="">All Parties</option>
                     {parties.map((p) => (
@@ -1554,14 +1554,14 @@ export function LedgerClient({
               <div className="flex flex-wrap gap-2">
                 <a
                   href={exportUrl("pdf")}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E4DF] bg-white px-3.5 py-2 text-xs font-medium text-[#1C1917] hover:bg-[#FAF9F5]"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#E1E4E8] bg-white px-3.5 py-2 text-xs font-medium text-[#1C1917] hover:bg-[#FFFFFF]"
                 >
-                  <FileText className="h-4 w-4 text-[#D97757]" />
+                  <FileText className="h-4 w-4 text-[#B54708]" />
                   Export PDF
                 </a>
                 <a
                   href={exportUrl("excel")}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E4DF] bg-white px-3.5 py-2 text-xs font-medium text-[#1C1917] hover:bg-[#FAF9F5]"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#E1E4E8] bg-white px-3.5 py-2 text-xs font-medium text-[#1C1917] hover:bg-[#FFFFFF]"
                 >
                   <FileSpreadsheet className="h-4 w-4 text-emerald-700" />
                   Export Excel
@@ -1570,7 +1570,7 @@ export function LedgerClient({
             </div>
 
             {loadingReports || !reports ? (
-              <div className="flex items-center justify-center rounded-xl border border-[#E5E4DF] bg-white py-14 text-sm text-[#6B6A65]">
+              <div className="flex items-center justify-center rounded-xl border border-[#E1E4E8] bg-white py-14 text-sm text-[#6B6A65]">
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 Calculating cashbook &amp; aging...
               </div>
@@ -1578,24 +1578,24 @@ export function LedgerClient({
               <>
                 {/* Cashbook Summary & Aging */}
                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                  <div className="rounded-xl border border-[#E5E4DF] bg-white p-5">
+                  <div className="rounded-xl border border-[#E1E4E8] bg-white p-5">
                     <h3 className="text-sm font-semibold text-[#1C1917]">
                       Cashbook Summary
                     </h3>
                     <div className="mt-3 grid grid-cols-3 gap-3">
-                      <div className="rounded-lg bg-[#FAF9F5] p-3">
+                      <div className="rounded-lg bg-[#FFFFFF] p-3">
                         <p className="text-xs text-[#6B6A65]">Cash In</p>
                         <p className="mt-1 font-mono text-base font-semibold text-emerald-700">
                           {formatPaise(reports.cashbook.totalCashInPaise)}
                         </p>
                       </div>
-                      <div className="rounded-lg bg-[#FAF9F5] p-3">
+                      <div className="rounded-lg bg-[#FFFFFF] p-3">
                         <p className="text-xs text-[#6B6A65]">Cash Out</p>
                         <p className="mt-1 font-mono text-base font-semibold text-rose-700">
                           {formatPaise(reports.cashbook.totalCashOutPaise)}
                         </p>
                       </div>
-                      <div className="rounded-lg bg-[#FAF9F5] p-3">
+                      <div className="rounded-lg bg-[#FFFFFF] p-3">
                         <p className="text-xs text-[#6B6A65]">Closing</p>
                         <p className="mt-1 font-mono text-base font-semibold text-[#1C1917]">
                           {reports.cashbook.closingBalancePaise < 0 ? "-" : ""}
@@ -1627,12 +1627,12 @@ export function LedgerClient({
                   </div>
 
                   {/* Overdue Aging */}
-                  <div className="rounded-xl border border-[#E5E4DF] bg-white p-5">
+                  <div className="rounded-xl border border-[#E1E4E8] bg-white p-5">
                     <h3 className="text-sm font-semibold text-[#1C1917]">
                       Receivable Overdue Aging
                     </h3>
                     <div className="mt-3 grid grid-cols-2 gap-3">
-                      <div className="rounded-lg bg-[#FAF9F5] p-3">
+                      <div className="rounded-lg bg-[#FFFFFF] p-3">
                         <p className="text-xs text-[#6B6A65]">Current (Not Due)</p>
                         <p className="mt-1 font-mono text-base font-semibold text-[#1C1917]">
                           {formatPaise(reports.aging.currentPaise)}
@@ -1661,7 +1661,7 @@ export function LedgerClient({
                 </div>
 
                 {/* Daily Cashbook Table */}
-                <div className="rounded-xl border border-[#E5E4DF] bg-white p-5">
+                <div className="rounded-xl border border-[#E1E4E8] bg-white p-5">
                   <h3 className="mb-3 text-sm font-semibold text-[#1C1917]">
                     Daily Cashbook
                   </h3>
@@ -1673,7 +1673,7 @@ export function LedgerClient({
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-sm">
                         <thead>
-                          <tr className="border-b border-[#E5E4DF] text-xs text-[#6B6A65]">
+                          <tr className="border-b border-[#E1E4E8] text-xs text-[#6B6A65]">
                             <th className="py-2">Date</th>
                             <th className="py-2 text-right">Cash In</th>
                             <th className="py-2 text-right">Cash Out</th>
@@ -1725,13 +1725,13 @@ export function LedgerClient({
                 value={pName}
                 onChange={(e) => setPName(e.target.value)}
                 placeholder="Party Name *"
-                className="w-full rounded-lg border border-[#E5E4DF] px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-[#E1E4E8] px-3 py-2 text-sm"
               />
               <div className="grid grid-cols-2 gap-3">
                 <select
                   value={pType}
                   onChange={(e) => setPType(e.target.value as LedgerPartyType)}
-                  className="rounded-lg border border-[#E5E4DF] px-3 py-2 text-sm"
+                  className="rounded-lg border border-[#E1E4E8] px-3 py-2 text-sm"
                 >
                   <option value="customer">Customer</option>
                   <option value="supplier">Supplier</option>
@@ -1740,21 +1740,21 @@ export function LedgerClient({
                   value={pPhone}
                   onChange={(e) => setPPhone(e.target.value)}
                   placeholder="Phone (10 digits)"
-                  className="rounded-lg border border-[#E5E4DF] px-3 py-2 text-sm"
+                  className="rounded-lg border border-[#E1E4E8] px-3 py-2 text-sm"
                 />
               </div>
               <input
                 value={pAddress}
                 onChange={(e) => setPAddress(e.target.value)}
                 placeholder="Address (optional)"
-                className="w-full rounded-lg border border-[#E5E4DF] px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-[#E1E4E8] px-3 py-2 text-sm"
               />
               <div className="grid grid-cols-2 gap-3">
                 <input
                   value={pGstin}
                   onChange={(e) => setPGstin(e.target.value)}
                   placeholder="GSTIN (optional)"
-                  className="rounded-lg border border-[#E5E4DF] px-3 py-2 text-sm"
+                  className="rounded-lg border border-[#E1E4E8] px-3 py-2 text-sm"
                 />
                 <input
                   type="number"
@@ -1762,7 +1762,7 @@ export function LedgerClient({
                   value={pOpening}
                   onChange={(e) => setPOpening(e.target.value)}
                   placeholder="Opening Bal (₹)"
-                  className="rounded-lg border border-[#E5E4DF] px-3 py-2 font-mono text-sm"
+                  className="rounded-lg border border-[#E1E4E8] px-3 py-2 font-mono text-sm"
                 />
               </div>
               <div>
@@ -1771,21 +1771,21 @@ export function LedgerClient({
                   type="date"
                   value={pDueDate}
                   onChange={(e) => setPDueDate(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[#E5E4DF] px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-lg border border-[#E1E4E8] px-3 py-2 text-sm"
                 />
               </div>
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setPartyModalOpen(false)}
-                  className="rounded-lg border border-[#E5E4DF] px-4 py-2 text-sm"
+                  className="rounded-lg border border-[#E1E4E8] px-4 py-2 text-sm"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingParty}
-                  className="rounded-lg bg-[#D97757] px-4 py-2 text-sm font-medium text-white hover:bg-[#c56747]"
+                  className="rounded-lg bg-[#B54708] px-4 py-2 text-sm font-medium text-white hover:bg-[#c56747]"
                 >
                   {savingParty ? "Saving..." : "Save Party"}
                 </button>
@@ -1807,7 +1807,7 @@ export function LedgerClient({
                 <X className="h-5 w-5 text-[#6B6A65]" />
               </button>
             </div>
-            <p className="mt-2 rounded-lg bg-[#FAF9F5] p-2.5 text-xs italic text-[#5C5B57]">
+            <p className="mt-2 rounded-lg bg-[#FFFFFF] p-2.5 text-xs italic text-[#5C5B57]">
               &ldquo;{voiceDraft.transcript}&rdquo;
             </p>
             <form onSubmit={confirmVoiceDraft} className="mt-4 space-y-3">
@@ -1818,7 +1818,7 @@ export function LedgerClient({
                   onChange={(e) =>
                     setVoiceDraft({ ...voiceDraft, party_id: e.target.value })
                   }
-                  className="mt-1 w-full rounded-lg border border-[#E5E4DF] px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-lg border border-[#E1E4E8] px-3 py-2 text-sm"
                 >
                   <option value="">Select party...</option>
                   {parties.map((p) => (
@@ -1837,7 +1837,7 @@ export function LedgerClient({
                       direction: e.target.value as "you_gave" | "you_got",
                     })
                   }
-                  className="rounded-lg border border-[#E5E4DF] px-3 py-2 text-sm"
+                  className="rounded-lg border border-[#E1E4E8] px-3 py-2 text-sm"
                 >
                   <option value="you_got">You Got</option>
                   <option value="you_gave">You Gave</option>
@@ -1851,7 +1851,7 @@ export function LedgerClient({
                     setVoiceDraft({ ...voiceDraft, amount_rupees: e.target.value })
                   }
                   placeholder="Amount (₹)"
-                  className="rounded-lg border border-[#E5E4DF] px-3 py-2 font-mono text-sm"
+                  className="rounded-lg border border-[#E1E4E8] px-3 py-2 font-mono text-sm"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
@@ -1863,7 +1863,7 @@ export function LedgerClient({
                       payment_mode: e.target.value as LedgerPaymentMode,
                     })
                   }
-                  className="rounded-lg border border-[#E5E4DF] px-3 py-2 text-sm"
+                  className="rounded-lg border border-[#E1E4E8] px-3 py-2 text-sm"
                 >
                   <option value="cash">Cash</option>
                   <option value="upi">UPI</option>
@@ -1876,27 +1876,27 @@ export function LedgerClient({
                   onChange={(e) =>
                     setVoiceDraft({ ...voiceDraft, entry_date: e.target.value })
                   }
-                  className="rounded-lg border border-[#E5E4DF] px-3 py-2 text-sm"
+                  className="rounded-lg border border-[#E1E4E8] px-3 py-2 text-sm"
                 />
               </div>
               <input
                 value={voiceDraft.note}
                 onChange={(e) => setVoiceDraft({ ...voiceDraft, note: e.target.value })}
                 placeholder="Note"
-                className="w-full rounded-lg border border-[#E5E4DF] px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-[#E1E4E8] px-3 py-2 text-sm"
               />
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setVoiceDraft(null)}
-                  className="rounded-lg border border-[#E5E4DF] px-4 py-2 text-sm"
+                  className="rounded-lg border border-[#E1E4E8] px-4 py-2 text-sm"
                 >
                   Discard
                 </button>
                 <button
                   type="submit"
                   disabled={savingEntry}
-                  className="rounded-lg bg-[#D97757] px-4 py-2 text-sm font-medium text-white"
+                  className="rounded-lg bg-[#B54708] px-4 py-2 text-sm font-medium text-white"
                 >
                   {savingEntry ? "Saving..." : "Confirm & Save"}
                 </button>
@@ -1925,7 +1925,7 @@ export function LedgerClient({
                   onChange={(e) =>
                     setEditDirection(e.target.value as "you_gave" | "you_got")
                   }
-                  className="rounded-lg border border-[#E5E4DF] px-3 py-2 text-sm"
+                  className="rounded-lg border border-[#E1E4E8] px-3 py-2 text-sm"
                 >
                   <option value="you_gave">You Gave</option>
                   <option value="you_got">You Got</option>
@@ -1935,7 +1935,7 @@ export function LedgerClient({
                   step="0.01"
                   value={editAmount}
                   onChange={(e) => setEditAmount(e.target.value)}
-                  className="rounded-lg border border-[#E5E4DF] px-3 py-2 font-mono text-sm"
+                  className="rounded-lg border border-[#E1E4E8] px-3 py-2 font-mono text-sm"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
@@ -1943,12 +1943,12 @@ export function LedgerClient({
                   type="date"
                   value={editDate}
                   onChange={(e) => setEditDate(e.target.value)}
-                  className="rounded-lg border border-[#E5E4DF] px-3 py-2 text-sm"
+                  className="rounded-lg border border-[#E1E4E8] px-3 py-2 text-sm"
                 />
                 <select
                   value={editMode}
                   onChange={(e) => setEditMode(e.target.value as LedgerPaymentMode)}
-                  className="rounded-lg border border-[#E5E4DF] px-3 py-2 text-sm"
+                  className="rounded-lg border border-[#E1E4E8] px-3 py-2 text-sm"
                 >
                   <option value="cash">Cash</option>
                   <option value="upi">UPI</option>
@@ -1960,13 +1960,13 @@ export function LedgerClient({
                 value={editNote}
                 onChange={(e) => setEditNote(e.target.value)}
                 placeholder="Note"
-                className="w-full rounded-lg border border-[#E5E4DF] px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-[#E1E4E8] px-3 py-2 text-sm"
               />
               <input
                 value={editReason}
                 onChange={(e) => setEditReason(e.target.value)}
                 placeholder="Reason for edit/cancellation (logged)"
-                className="w-full rounded-lg border border-[#E5E4DF] px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-[#E1E4E8] px-3 py-2 text-sm"
               />
               <div className="flex items-center justify-between pt-2">
                 <button
@@ -2011,20 +2011,20 @@ export function LedgerClient({
                   value={upiId}
                   onChange={(e) => setUpiId(e.target.value)}
                   placeholder="Your UPI ID (e.g. business@upi)"
-                  className="flex-1 rounded-lg border border-[#E5E4DF] px-3 py-1.5 text-sm"
+                  className="flex-1 rounded-lg border border-[#E1E4E8] px-3 py-1.5 text-sm"
                 />
                 <button
                   type="button"
                   disabled={savingUpi}
                   onClick={handleSaveUpi}
-                  className="rounded-lg border border-[#E5E4DF] bg-[#FAF9F5] px-3 py-1.5 text-xs font-medium"
+                  className="rounded-lg border border-[#E1E4E8] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium"
                 >
                   {savingUpi ? "Saving..." : "Save UPI"}
                 </button>
               </div>
 
               {qrDataUrl && (
-                <div className="flex flex-col items-center rounded-xl border border-[#E5E4DF] bg-[#FAF9F5] p-3">
+                <div className="flex flex-col items-center rounded-xl border border-[#E1E4E8] bg-[#FFFFFF] p-3">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={qrDataUrl} alt="UPI Payment QR" className="h-40 w-40" />
                   <p className="mt-1 flex items-center gap-1 text-xs text-[#6B6A65]">
@@ -2038,7 +2038,7 @@ export function LedgerClient({
                 rows={4}
                 value={reminderMsg}
                 onChange={(e) => setReminderMsg(e.target.value)}
-                className="w-full rounded-lg border border-[#E5E4DF] p-3 text-sm"
+                className="w-full rounded-lg border border-[#E1E4E8] p-3 text-sm"
               />
 
               <div className="flex gap-2">
@@ -2053,7 +2053,7 @@ export function LedgerClient({
                 </a>
                 <a
                   href={`sms:${reminderParty.phone ?? ""}?body=${encodeURIComponent(reminderMsg)}`}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E5E4DF] bg-white px-3 py-2 text-xs font-medium text-[#1C1917] hover:bg-[#FAF9F5]"
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E1E4E8] bg-white px-3 py-2 text-xs font-medium text-[#1C1917] hover:bg-[#FFFFFF]"
                 >
                   <Calendar className="h-3.5 w-3.5" />
                   Send SMS
@@ -2083,7 +2083,7 @@ export function LedgerClient({
                   required
                   value={payPartyId}
                   onChange={(e) => setPayPartyId(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[#E5E4DF] px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-lg border border-[#E1E4E8] px-3 py-2 text-sm"
                 >
                   <option value="">Select party...</option>
                   {parties.map((p) => (
@@ -2101,12 +2101,12 @@ export function LedgerClient({
                   value={payAmount}
                   onChange={(e) => setPayAmount(e.target.value)}
                   placeholder="Amount (₹)"
-                  className="rounded-lg border border-[#E5E4DF] px-3 py-2 font-mono text-sm"
+                  className="rounded-lg border border-[#E1E4E8] px-3 py-2 font-mono text-sm"
                 />
                 <select
                   value={payMode}
                   onChange={(e) => setPayMode(e.target.value as LedgerPaymentMode)}
-                  className="rounded-lg border border-[#E5E4DF] px-3 py-2 text-sm"
+                  className="rounded-lg border border-[#E1E4E8] px-3 py-2 text-sm"
                 >
                   <option value="upi">UPI</option>
                   <option value="cash">Cash</option>
@@ -2117,20 +2117,20 @@ export function LedgerClient({
                 type="date"
                 value={payDate}
                 onChange={(e) => setPayDate(e.target.value)}
-                className="w-full rounded-lg border border-[#E5E4DF] px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-[#E1E4E8] px-3 py-2 text-sm"
               />
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setPayingInvoice(null)}
-                  className="rounded-lg border border-[#E5E4DF] px-4 py-2 text-sm"
+                  className="rounded-lg border border-[#E1E4E8] px-4 py-2 text-sm"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingPayment}
-                  className="rounded-lg bg-[#D97757] px-4 py-2 text-sm font-medium text-white"
+                  className="rounded-lg bg-[#B54708] px-4 py-2 text-sm font-medium text-white"
                 >
                   {savingPayment ? "Recording..." : "Save Payment"}
                 </button>

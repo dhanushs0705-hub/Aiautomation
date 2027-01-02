@@ -168,30 +168,12 @@ export async function PATCH(request: NextRequest) {
       if (parsed.data.note !== undefined) updates.note = parsed.data.note;
     }
 
-    const { data: updated, error } = await supabase
-      .from("ledger_entries")
-      .update(updates)
-      .eq("id", entryId)
-      .eq("user_id", context.userId)
-      .select("*")
-      .single<LedgerEntry>();
-
-    if (error || !updated) {
-      return NextResponse.json(
-        { error: error?.message || "Failed to update entry." },
-        { status: 400 }
-      );
-    }
-
-    // Write immutable audit history record
-    await supabase.from("ledger_entry_audits").insert({
-      user_id: context.userId,
-      entry_id: entryId,
-      action: parsed.data.action === "cancel" ? "cancelled" : "edited",
-      previous_state: existing,
-      new_state: updated,
-      reason: parsed.data.reason || null,
+    // One database transaction: scoped mutation + immutable audit.
+    const {data, error} = await supabase.rpc("update_ledger_entry", {
+      p_entry_id: entryId, p_updates: updates, p_reason: parsed.data.reason || null,
     });
+    const updated = data as LedgerEntry | null;
+    if (error || !updated) return NextResponse.json({error: "Unable to update ledger entry."}, {status:400});
 
     if (updated.linked_created_invoice_id) {
       await syncCreatedInvoiceStatus(

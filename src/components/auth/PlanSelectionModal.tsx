@@ -34,8 +34,8 @@ interface PlanSelectionModalProps {
 
 const TIER_ICONS: Record<PlanTier, React.ReactNode> = {
   lite: <Zap className="h-4 w-4 text-[#5B7C99]" />,
-  pro: <Sparkles className="h-4 w-4 text-[#D97757]" />,
-  max: <Crown className="h-4 w-4 text-[#B8864E]" />,
+  pro: <Sparkles className="h-4 w-4 text-[#B54708]" />,
+  max: <Crown className="h-4 w-4 text-[#925419]" />,
 };
 
 export function PlanSelectionModal({
@@ -49,6 +49,7 @@ export function PlanSelectionModal({
   const [saving, setSaving] = useState(false);
 
   async function handleConfirm(tier: PlanTier) {
+    if (tier !== "lite") return;
     setSelected(tier);
     setSaving(true);
     try {
@@ -83,21 +84,19 @@ export function PlanSelectionModal({
         if (!saving) onOpenChange(next);
       }}
     >
-      <DialogContent className="max-w-4xl p-6 sm:p-7">
+      <DialogContent className="max-w-4xl max-h-[90dvh] overflow-y-auto p-5 sm:p-7">
         <DialogHeader className="space-y-1.5 text-center sm:text-left">
-          <div className="inline-flex w-fit items-center gap-1.5 rounded-full border border-[#F0D1C5] bg-[#FBF0EC] px-2.5 py-0.5 text-[11px] font-semibold text-[#B85738]">
+          <div className="inline-flex w-fit items-center gap-1.5 rounded-full border border-[#F0D1C5] bg-[#FFF1E7] px-2.5 py-0.5 text-[11px] font-semibold text-[#993B08]">
             <Sparkles className="h-3 w-3" />
-            Choose Your Folio Workspace Plan
+            Workspace access
           </div>
-          <DialogTitle className="font-display text-2xl font-semibold text-[#1A1915]">
+          <DialogTitle className="font-display text-2xl font-semibold text-[#19212D]">
             {isMandatoryFirstPick
-              ? "Pick a plan to unlock your invoice workspace"
-              : "Upgrade or switch your Folio plan"}
+              ? "Start with the free workspace"
+              : "Workspace plan"}
           </DialogTitle>
           <DialogDescription>
-            Every tier includes encrypted PDF archival, AI Vision extraction,
-            and natural-language invoice search with tailored storage &amp; AI
-            credit allowances.
+            Free access is available. Paid plans are informational only until billing is integrated; an administrator must approve changes.
           </DialogDescription>
         </DialogHeader>
 
@@ -105,28 +104,29 @@ export function PlanSelectionModal({
           {orderedPlans.map((tierKey) => {
             const plan = PLAN_TIERS[tierKey];
             const isActive = selected === tierKey;
+            const selectable = tierKey === "lite" && currentTier === "lite";
             const isPro = tierKey === "pro";
 
             return (
               <div
                 key={tierKey}
-                onClick={() => setSelected(tierKey)}
+                onClick={() => {if (selectable) setSelected(tierKey);}}
                 className={cn(
                   "relative flex cursor-pointer flex-col justify-between rounded-2xl border p-5 transition-all",
                   isActive
-                    ? "border-[#D97757] bg-[#FBF0EC]/35 shadow-sm ring-2 ring-[#D97757]/15"
+                    ? "border-[#B54708] bg-[#FFF1E7]/35 shadow-sm ring-2 ring-[#B54708]/15"
                     : isPro
-                      ? "border-[#E5E4DF] bg-white hover:border-[#D97757]/60"
-                      : "border-[#E5E4DF] bg-[#FAF9F5]/60 hover:border-[#D4D2C9] hover:bg-white"
+                      ? "border-[#E1E4E8] bg-white hover:border-[#B54708]/60"
+                      : "border-[#E1E4E8] bg-[#FFFFFF]/60 hover:border-[#C9CED6] hover:bg-white"
                 )}
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#E5E4DF] bg-white">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#E1E4E8] bg-white">
                         {TIER_ICONS[tierKey]}
                       </div>
-                      <h3 className="font-display text-base font-semibold text-[#1A1915]">
+                      <h3 className="font-display text-base font-semibold text-[#19212D]">
                         {plan.name}
                       </h3>
                     </div>
@@ -137,30 +137,30 @@ export function PlanSelectionModal({
                     )}
                   </div>
 
-                  <p className="mt-2 text-xs text-[#6B6961]">{plan.tagline}</p>
+                  <p className="mt-2 text-xs text-[#596270]">{plan.tagline}</p>
 
                   <div className="mt-4 flex items-baseline gap-1.5">
-                    <span className="font-display text-2xl font-bold text-[#1A1915]">
+                    <span className="font-display text-2xl font-bold text-[#19212D]">
                       {plan.priceLabel}
                     </span>
                   </div>
 
                   {/* Storage & Credits Pill Summary */}
-                  <div className="mt-3 grid grid-cols-2 gap-2 rounded-xl border border-[#E5E4DF] bg-white p-2.5 text-[11px]">
+                  <div className="mt-3 grid grid-cols-2 gap-2 rounded-xl border border-[#E1E4E8] bg-white p-2.5 text-[11px]">
                     <div className="flex items-center gap-1.5">
                       <HardDrive className="h-3.5 w-3.5 text-[#5B7C99]" />
                       <div>
-                        <p className="text-[10px] text-[#7A776E]">Storage</p>
-                        <p className="font-mono-num font-semibold text-[#1A1915]">
+                        <p className="text-[10px] text-[#687282]">Storage</p>
+                        <p className="font-mono-num font-semibold text-[#19212D]">
                           {plan.storageLabel}
                         </p>
                       </div>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <Coins className="h-3.5 w-3.5 text-[#D97757]" />
+                      <Coins className="h-3.5 w-3.5 text-[#B54708]" />
                       <div>
-                        <p className="text-[10px] text-[#7A776E]">AI Credits</p>
-                        <p className="font-mono-num font-semibold text-[#1A1915]">
+                        <p className="text-[10px] text-[#687282]">AI Credits</p>
+                        <p className="font-mono-num font-semibold text-[#19212D]">
                           {plan.creditsLimit.toLocaleString()}
                         </p>
                       </div>
@@ -184,7 +184,7 @@ export function PlanSelectionModal({
                   type="button"
                   variant={isPro || isActive ? "default" : "outline"}
                   className="mt-5 w-full"
-                  disabled={saving}
+                  disabled={saving || !selectable}
                   onClick={(e) => {
                     e.stopPropagation();
                     void handleConfirm(tierKey);
@@ -195,7 +195,7 @@ export function PlanSelectionModal({
                   ) : null}
                   {currentTier === tierKey && !isMandatoryFirstPick
                     ? `Current (${plan.name})`
-                    : `Select ${plan.name}`}
+                    : selectable ? `Select ${plan.name}` : "Contact administrator"}
                 </Button>
               </div>
             );

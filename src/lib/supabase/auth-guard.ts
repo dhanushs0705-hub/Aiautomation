@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { redirect } from "next/navigation";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
+import { hasVerifiedGoogleIdentity } from "@/lib/auth-policy";
 import type { Profile } from "@/types/database";
 
 export interface AuthContext {
@@ -29,11 +30,13 @@ export const getCurrentAuthContext = cache(async (): Promise<{
     return { context: null, reason: "unauthenticated" };
   }
 
-  const { data: profile } = await supabase
+  const { data: profile, error: profileError } = await supabase
     .from("profiles")
     .select("*")
     .eq("id", user.id)
     .maybeSingle<Profile>();
+
+  if (profileError) return { context: null, reason: "unauthenticated" };
 
   // If profile somehow doesn't exist yet, create it cleanly from Google or Phone metadata
   let resolvedProfile = profile;
@@ -42,11 +45,11 @@ export const getCurrentAuthContext = cache(async (): Promise<{
     const rawEmail = (user.email ?? "").toLowerCase().trim();
     const email = rawEmail || `phone-${user.id}@phone.folio.local`;
     const ownerEmail = (process.env.OWNER_EMAIL ?? "").toLowerCase().trim();
-    const isOwner = Boolean(ownerEmail && rawEmail && rawEmail === ownerEmail);
+    const isOwner = Boolean(ownerEmail && rawEmail === ownerEmail && hasVerifiedGoogleIdentity(user));
 
     const { data: created } = await admin
       .from("profiles")
-      .upsert(
+      .insert(
         {
           id: user.id,
           email,
@@ -60,8 +63,7 @@ export const getCurrentAuthContext = cache(async (): Promise<{
           role: isOwner ? "owner" : "user",
           is_allowed: true,
           onboarding_completed: false,
-        },
-        { onConflict: "id" }
+        }
       )
       .select("*")
       .single<Profile>();

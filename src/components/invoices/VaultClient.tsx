@@ -181,15 +181,15 @@ export function VaultClient({ initialInvoices }: VaultClientProps) {
       {/* Header */}
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#D97757]">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#B54708]">
             Archival Repository
           </p>
-          <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-[#1A1915]">
+          <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-[#19212D]">
             Invoice Vault
           </h1>
-          <p className="mt-1 text-xs text-[#6B6961]">
+          <p className="mt-1 text-xs text-[#596270]">
             {invoices.length} invoice(s) matching current filters • Total:{" "}
-            <span className="font-mono-num font-semibold text-[#1A1915]">
+            <span className="font-mono-num font-semibold text-[#19212D]">
               {formatCurrency(totalFilteredSpend)}
             </span>
           </p>
@@ -232,7 +232,7 @@ export function VaultClient({ initialInvoices }: VaultClientProps) {
             <span className="font-mono-num">{formatCurrency(boughtTotal)}</span>
           </TabsTrigger>
           <TabsTrigger value="sold" className="gap-1.5 px-3.5 py-2">
-            <ArrowUpRight className="h-3.5 w-3.5 text-[#D97757]" />
+            <ArrowUpRight className="h-3.5 w-3.5 text-[#B54708]" />
             Sold by Company ({soldInvoices.length}) ·{" "}
             <span className="font-mono-num">{formatCurrency(soldTotal)}</span>
           </TabsTrigger>
@@ -240,10 +240,10 @@ export function VaultClient({ initialInvoices }: VaultClientProps) {
       </Tabs>
 
       {/* Filter Bar */}
-      <section className="rounded-2xl border border-[#E5E4DF] bg-white p-4 shadow-2xs">
+      <section className="rounded-2xl border border-[#E1E4E8] bg-white p-4 shadow-2xs">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
           <div className="relative md:col-span-4">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#96938A]" />
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#687282]" />
             <Input
               value={q}
               onChange={(e) => setQ(e.target.value)}
@@ -307,7 +307,7 @@ export function VaultClient({ initialInvoices }: VaultClientProps) {
         {/* Amount Range + Reset */}
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#F0EFEA] pt-3">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-medium text-[#6B6961]">
+            <span className="text-[11px] font-medium text-[#596270]">
               Amount Range:
             </span>
             <Input
@@ -317,7 +317,7 @@ export function VaultClient({ initialInvoices }: VaultClientProps) {
               onChange={(e) => setMinAmount(e.target.value)}
               className="h-8 w-24 text-xs font-mono-num"
             />
-            <span className="text-xs text-[#96938A]">–</span>
+            <span className="text-xs text-[#687282]">–</span>
             <Input
               type="number"
               placeholder="Max"
@@ -329,7 +329,7 @@ export function VaultClient({ initialInvoices }: VaultClientProps) {
 
           <div className="flex items-center gap-2">
             {loading && (
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-[#D97757]" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-[#B54708]" />
             )}
             <Button variant="ghost" size="sm" onClick={resetFilters}>
               <FilterX className="h-3.5 w-3.5" />
@@ -340,11 +340,11 @@ export function VaultClient({ initialInvoices }: VaultClientProps) {
       </section>
 
       {/* Invoices Table */}
-      <section className="overflow-hidden rounded-2xl border border-[#E5E4DF] bg-white shadow-2xs">
+      <section className="overflow-hidden rounded-2xl border border-[#E1E4E8] bg-white shadow-2xs">
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-[#E5E4DF] bg-[#FAF9F5] text-[11px] font-semibold uppercase tracking-wider text-[#6B6961]">
+              <tr className="border-b border-[#E1E4E8] bg-[#FFFFFF] text-[11px] font-semibold uppercase tracking-wider text-[#596270]">
                 <th className="px-4 py-3">Date</th>
                 <th className="px-4 py-3">Vendor &amp; Summary</th>
                 <th className="px-4 py-3">Type</th>
@@ -360,12 +360,12 @@ export function VaultClient({ initialInvoices }: VaultClientProps) {
                 <tr>
                   <td
                     colSpan={8}
-                    className="px-6 py-14 text-center text-xs text-[#6B6961]"
+                    className="px-6 py-14 text-center text-xs text-[#596270]"
                   >
                     No invoices found in this section.{" "}
                     <Link
                       href="/upload"
-                      className="font-medium text-[#D97757] hover:underline"
+                      className="font-medium text-[#B54708] hover:underline"
                     >
                       Upload an invoice
                     </Link>
@@ -378,26 +378,26 @@ export function VaultClient({ initialInvoices }: VaultClientProps) {
                   return (
                   <tr
                     key={inv.id}
-                    className="group transition-colors hover:bg-[#FAF9F5]/80"
+                    className="group transition-colors hover:bg-[#FFFFFF]/80"
                   >
-                    <td className="whitespace-nowrap px-4 py-3.5 font-mono-num text-xs text-[#57544D]">
+                    <td className="whitespace-nowrap px-4 py-3.5 font-mono-num text-xs text-[#495567]">
                       {formatShortDate(inv.invoice_date)}
                     </td>
                     <td className="max-w-md px-4 py-3.5">
                       <div className="flex items-center gap-2">
                         <Link
                           href={`/vault/${inv.id}`}
-                          className="font-medium text-[#1A1915] hover:text-[#D97757]"
+                          className="font-medium text-[#19212D] hover:text-[#B54708]"
                         >
                           {inv.vendor_name}
                         </Link>
                         {inv.invoice_number && (
-                          <span className="font-mono-num rounded bg-[#F4F3EE] px-1.5 py-0.5 text-[10px] text-[#6B6961]">
+                          <span className="font-mono-num rounded bg-[#F7F8FA] px-1.5 py-0.5 text-[10px] text-[#596270]">
                             #{inv.invoice_number}
                           </span>
                         )}
                       </div>
-                      <p className="mt-0.5 line-clamp-1 text-xs text-[#6B6961]">
+                      <p className="mt-0.5 line-clamp-1 text-xs text-[#596270]">
                         {inv.executive_summary}
                       </p>
                     </td>
@@ -431,7 +431,7 @@ export function VaultClient({ initialInvoices }: VaultClientProps) {
                         {inv.category}
                       </Badge>
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3.5 text-xs text-[#6B6961]">
+                    <td className="whitespace-nowrap px-4 py-3.5 text-xs text-[#596270]">
                       {inv.source === "whatsapp" ? (
                         <span className="inline-flex items-center gap-1 text-[#4C7050]">
                           <MessageCircle className="h-3.5 w-3.5" />
@@ -439,15 +439,15 @@ export function VaultClient({ initialInvoices }: VaultClientProps) {
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1">
-                          <Globe className="h-3.5 w-3.5 text-[#7A776E]" />
+                          <Globe className="h-3.5 w-3.5 text-[#687282]" />
                           Web
                         </span>
                       )}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3.5 text-right font-mono-num font-semibold text-[#1A1915]">
+                    <td className="whitespace-nowrap px-4 py-3.5 text-right font-mono-num font-semibold text-[#19212D]">
                       {formatCurrency(Number(inv.total_amount), inv.currency)}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3.5 text-right font-mono-num text-[11px] text-[#7A776E]">
+                    <td className="whitespace-nowrap px-4 py-3.5 text-right font-mono-num text-[11px] text-[#687282]">
                       {formatBytes(inv.file_size_bytes, 1)}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3.5 text-right">
@@ -485,7 +485,7 @@ export function VaultClient({ initialInvoices }: VaultClientProps) {
                           size="icon-sm"
                           title="Delete Invoice"
                           onClick={() => handleDelete(inv.id, inv.vendor_name)}
-                          className="text-[#96938A] hover:text-[#B54545]"
+                          className="text-[#687282] hover:text-[#B54545]"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </Button>

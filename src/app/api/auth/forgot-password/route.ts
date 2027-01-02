@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
+import { checkAuthThrottle } from "@/lib/supabase/auth-throttle";
+import { configuredAppOrigin } from "@/lib/auth-policy";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 
@@ -19,6 +21,11 @@ export async function POST(request: NextRequest) {
     }
 
     const identifier = parsed.data.identifier.toLowerCase().trim();
+    const origin = configuredAppOrigin(process.env.NEXT_PUBLIC_APP_URL, process.env.NODE_ENV === "development" ? request.nextUrl.origin : undefined);
+    if (!origin) return NextResponse.json({ error: "Password reset temporarily unavailable." }, { status: 503 });
+    const throttle = await checkAuthThrottle("reset", identifier);
+    if (throttle === "limited") return NextResponse.json({error:"Too many requests. Try again in 15 minutes."},{status:429,headers:{"Retry-After":"900"}});
+    if (throttle === "unavailable") return NextResponse.json({error:"Password reset temporarily unavailable."},{status:503});
     const admin = createAdminSupabaseClient();
 
     const { data: profile } = await admin
@@ -28,10 +35,6 @@ export async function POST(request: NextRequest) {
       .maybeSingle();
 
     if (profile && profile.is_allowed) {
-      const origin =
-        process.env.NEXT_PUBLIC_APP_URL ||
-        request.headers.get("origin") ||
-        "http://localhost:3000";
 
       const supabase = await createServerSupabaseClient();
       await supabase.auth.resetPasswordForEmail(profile.email, {
@@ -43,7 +46,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       success: true,
       message:
-        "If an active account matches that username or Gmail, a password reset link has been sent.",
+        "If an active account matches, a recovery code has been sent to its registered email.",
     });
   } catch (err) {
     console.error("[POST /api/auth/forgot-password] Error:", err);

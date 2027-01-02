@@ -237,13 +237,13 @@ export function PdfBuilderClient({
     <div className="mx-auto w-full max-w-7xl space-y-6 px-6 py-8 animate-folio-in">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#D97757]">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#B54708]">
             Customisable PDF Converter
           </p>
-          <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-[#1A1915]">
+          <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-[#19212D]">
             Interactive PDF Table &amp; Invoice Builder
           </h1>
-          <p className="mt-1 text-xs text-[#6B6961]">
+          <p className="mt-1 text-xs text-[#596270]">
             Freely add or delete columns, insert or remove item rows, edit
             every cell, and export a clean A4 PDF.
           </p>
@@ -281,7 +281,7 @@ export function PdfBuilderClient({
             <CardHeader className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <CardTitle className="flex items-center gap-2 text-sm">
-                  <FilePlus2 className="h-4 w-4 text-[#D97757]" />
+                  <FilePlus2 className="h-4 w-4 text-[#B54708]" />
                   Document Header &amp; Tax Settings
                 </CardTitle>
                 {transactionType === "BOUGHT" && (
@@ -299,8 +299,8 @@ export function PdfBuilderClient({
               </div>
 
               {/* Analyze Uploaded Invoice -> Detect Bought vs Sold */}
-              <div className="rounded-xl border border-[#E5E4DF] bg-[#FAF9F5] p-3 space-y-2">
-                <p className="text-[11px] font-semibold text-[#1A1915]">
+              <div className="rounded-xl border border-[#E1E4E8] bg-[#FFFFFF] p-3 space-y-2">
+                <p className="text-[11px] font-semibold text-[#19212D]">
                   Import &amp; Detect Bought vs Sold from an Invoice
                 </p>
                 <div className="flex flex-wrap items-center gap-2">
@@ -308,7 +308,7 @@ export function PdfBuilderClient({
                     value={selectedVaultId}
                     onChange={(e) => void handleAnalyzeVaultInvoice(e.target.value)}
                     disabled={analyzing}
-                    className="h-8 min-w-[200px] flex-1 rounded-lg border border-[#E5E4DF] bg-white px-2.5 text-xs"
+                    className="h-8 min-w-[200px] flex-1 rounded-lg border border-[#E1E4E8] bg-white px-2.5 text-xs"
                   >
                     <option value="">Select an invoice from your Vault...</option>
                     {vaultInvoices.map((inv) => (
@@ -345,7 +345,7 @@ export function PdfBuilderClient({
                   </Button>
                 </div>
                 {detectionReason && (
-                  <p className="text-[11px] text-[#57544D]">{detectionReason}</p>
+                  <p className="text-[11px] text-[#495567]">{detectionReason}</p>
                 )}
               </div>
             </CardHeader>
@@ -357,7 +357,7 @@ export function PdfBuilderClient({
                   onChange={(e) =>
                     setTransactionType(e.target.value as "BOUGHT" | "SOLD" | "")
                   }
-                  className="flex h-9 w-full rounded-lg border border-[#E5E4DF] bg-white px-3 text-sm text-[#1A1915]"
+                  className="flex h-9 w-full rounded-lg border border-[#E1E4E8] bg-white px-3 text-sm text-[#19212D]"
                 >
                   <option value="">Not specified</option>
                   <option value="BOUGHT">Bought by Company (Purchase / Expense)</option>
@@ -456,7 +456,7 @@ export function PdfBuilderClient({
                   <tr>
                     {columns.map((col, ci) => (
                       <th key={ci} className="p-1 text-left">
-                        <div className="flex items-center gap-1 rounded-lg border border-[#E5E4DF] bg-[#FAF9F5] p-1">
+                        <div className="flex items-center gap-1 rounded-lg border border-[#E1E4E8] bg-[#FFFFFF] p-1">
                           <Input
                             value={col}
                             onChange={(e) =>
@@ -468,7 +468,7 @@ export function PdfBuilderClient({
                             type="button"
                             onClick={() => removeColumn(ci)}
                             title="Delete column"
-                            className="rounded p-1 text-[#96938A] hover:bg-[#F9EFEF] hover:text-[#B54545] cursor-pointer"
+                            className="rounded p-1 text-[#687282] hover:bg-[#F9EFEF] hover:text-[#B54545] cursor-pointer"
                           >
                             <Trash2 className="h-3 w-3" />
                           </button>
@@ -495,7 +495,7 @@ export function PdfBuilderClient({
                           type="button"
                           onClick={() => removeRow(ri)}
                           title="Delete row"
-                          className="rounded p-1.5 text-[#96938A] hover:bg-[#F9EFEF] hover:text-[#B54545] cursor-pointer"
+                          className="rounded p-1.5 text-[#687282] hover:bg-[#F9EFEF] hover:text-[#B54545] cursor-pointer"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -513,7 +513,7 @@ export function PdfBuilderClient({
                     onChange={(e) =>
                       setAmountColumnIndex(Number(e.target.value))
                     }
-                    className="h-8 rounded-lg border border-[#E5E4DF] bg-white px-2 text-xs"
+                    className="h-8 rounded-lg border border-[#E1E4E8] bg-white px-2 text-xs"
                   >
                     <option value={-1}>None</option>
                     {columns.map((c, idx) => (
@@ -552,9 +552,9 @@ export function PdfBuilderClient({
         </div>
 
         {/* Live PDF Preview Pane */}
-        <div className="flex flex-col overflow-hidden rounded-2xl border border-[#E5E4DF] bg-white shadow-2xs lg:col-span-5">
-          <div className="flex items-center justify-between border-b border-[#E5E4DF] bg-[#FAF9F5] px-4 py-3">
-            <span className="text-xs font-semibold text-[#1A1915]">
+        <div className="flex flex-col overflow-hidden rounded-2xl border border-[#E1E4E8] bg-white shadow-2xs lg:col-span-5">
+          <div className="flex items-center justify-between border-b border-[#E1E4E8] bg-[#FFFFFF] px-4 py-3">
+            <span className="text-xs font-semibold text-[#19212D]">
               Live PDF Preview
             </span>
             <Button
@@ -567,19 +567,19 @@ export function PdfBuilderClient({
               Refresh
             </Button>
           </div>
-          <div className="min-h-[600px] flex-1 bg-[#EFECE5] p-3">
+          <div className="min-h-[600px] flex-1 bg-[#F1F3F6] p-3">
             {previewUrl ? (
               <iframe
                 src={previewUrl}
                 title="Custom PDF Preview"
-                className="h-full min-h-[580px] w-full rounded-xl border border-[#E5E4DF] bg-white"
+                className="h-full min-h-[580px] w-full rounded-xl border border-[#E1E4E8] bg-white"
               />
             ) : (
-              <div className="flex h-full min-h-[580px] flex-col items-center justify-center rounded-xl border border-dashed border-[#D4D2C9] bg-white/70 p-6 text-center">
-                <p className="text-sm font-medium text-[#1A1915]">
+              <div className="flex h-full min-h-[580px] flex-col items-center justify-center rounded-xl border border-dashed border-[#C9CED6] bg-white/70 p-6 text-center">
+                <p className="text-sm font-medium text-[#19212D]">
                   Click &ldquo;Render Preview&rdquo; or &ldquo;Download PDF&rdquo;
                 </p>
-                <p className="mt-1 max-w-xs text-xs text-[#6B6961]">
+                <p className="mt-1 max-w-xs text-xs text-[#596270]">
                   Your customized table with all added/edited rows and columns
                   will render here as a clean A4 PDF.
                 </p>

@@ -115,13 +115,13 @@ export function CreatedInvoicesClient({
     <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8 animate-folio-in">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#D97757]">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#B54708]">
             Outgoing Bills
           </p>
-          <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-[#1A1915]">
+          <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-[#19212D]">
             Created Invoices
           </h1>
-          <p className="mt-1 text-xs text-[#6B6961]">
+          <p className="mt-1 text-xs text-[#596270]">
             All invoices you created by voice or form—stored separately from
             your uploaded expense bills.
           </p>
@@ -139,7 +139,7 @@ export function CreatedInvoicesClient({
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Card>
           <CardHeader className="pb-2">
-            <p className="text-xs text-[#6B6961]">Total Billed ({invoices.length})</p>
+            <p className="text-xs text-[#596270]">Total Billed ({invoices.length})</p>
             <CardTitle className="font-mono-num text-2xl">
               {formatCurrency(totalBilled)}
             </CardTitle>
@@ -147,7 +147,7 @@ export function CreatedInvoicesClient({
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <p className="text-xs text-[#6B6961]">Paid</p>
+            <p className="text-xs text-[#596270]">Paid</p>
             <CardTitle className="font-mono-num text-2xl text-[#3F6343]">
               {formatCurrency(paidTotal)}
             </CardTitle>
@@ -155,8 +155,8 @@ export function CreatedInvoicesClient({
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <p className="text-xs text-[#6B6961]">Unpaid / Pending</p>
-            <CardTitle className="font-mono-num text-2xl text-[#B85738]">
+            <p className="text-xs text-[#596270]">Unpaid / Pending</p>
+            <CardTitle className="font-mono-num text-2xl text-[#993B08]">
               {formatCurrency(unpaidTotal)}
             </CardTitle>
           </CardHeader>
@@ -167,7 +167,7 @@ export function CreatedInvoicesClient({
       <Card>
         <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative w-full sm:w-80">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#96938A]" />
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#687282]" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -195,7 +195,7 @@ export function CreatedInvoicesClient({
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-y border-[#E5E4DF] bg-[#FAF9F5] text-[11px] font-semibold uppercase tracking-wider text-[#6B6961]">
+                <tr className="border-y border-[#E1E4E8] bg-[#FFFFFF] text-[11px] font-semibold uppercase tracking-wider text-[#596270]">
                   <th className="px-4 py-3">Invoice #</th>
                   <th className="px-4 py-3">Date</th>
                   <th className="px-4 py-3">Customer</th>
@@ -210,12 +210,12 @@ export function CreatedInvoicesClient({
                   <tr>
                     <td
                       colSpan={7}
-                      className="px-6 py-14 text-center text-xs text-[#6B6961]"
+                      className="px-6 py-14 text-center text-xs text-[#596270]"
                     >
                       No created invoices found.{" "}
                       <Link
                         href="/create-invoice"
-                        className="font-medium text-[#D97757] hover:underline"
+                        className="font-medium text-[#B54708] hover:underline"
                       >
                         Create your first voice invoice
                       </Link>
@@ -224,24 +224,24 @@ export function CreatedInvoicesClient({
                   </tr>
                 ) : (
                   filtered.map((inv) => (
-                    <tr key={inv.id} className="hover:bg-[#FAF9F5]/80">
-                      <td className="px-4 py-3.5 font-mono-num font-semibold text-[#1A1915]">
+                    <tr key={inv.id} className="hover:bg-[#FFFFFF]/80">
+                      <td className="px-4 py-3.5 font-mono-num font-semibold text-[#19212D]">
                         {inv.invoice_number}
                       </td>
-                      <td className="px-4 py-3.5 font-mono-num text-[#57544D]">
+                      <td className="px-4 py-3.5 font-mono-num text-[#495567]">
                         {formatShortDate(inv.invoice_date)}
                       </td>
                       <td className="px-4 py-3.5">
-                        <div className="font-medium text-[#1A1915]">
+                        <div className="font-medium text-[#19212D]">
                           {inv.customer}
                         </div>
                         {inv.customer_phone && (
-                          <div className="font-mono-num text-[11px] text-[#7A776E]">
+                          <div className="font-mono-num text-[11px] text-[#687282]">
                             {inv.customer_phone}
                           </div>
                         )}
                       </td>
-                      <td className="max-w-xs px-4 py-3.5 text-[#6B6961]">
+                      <td className="max-w-xs px-4 py-3.5 text-[#596270]">
                         <span className="line-clamp-1">
                           {inv.items
                             .map((it) => `${it.name} (${it.qty})`)
@@ -264,7 +264,7 @@ export function CreatedInvoicesClient({
                           </Badge>
                         </button>
                       </td>
-                      <td className="px-4 py-3.5 text-right font-mono-num font-semibold text-[#1A1915]">
+                      <td className="px-4 py-3.5 text-right font-mono-num font-semibold text-[#19212D]">
                         {formatCurrency(Number(inv.total_amount))}
                       </td>
                       <td className="px-4 py-3.5 text-right">
@@ -312,7 +312,7 @@ export function CreatedInvoicesClient({
                             size="icon-sm"
                             title="Delete Invoice"
                             onClick={() => void handleDelete(inv)}
-                            className="text-[#96938A] hover:text-[#B54545]"
+                            className="text-[#687282] hover:text-[#B54545]"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </Button>
@@ -331,14 +331,14 @@ export function CreatedInvoicesClient({
       {previewInvoice && (
         <div className="fixed inset-0 z-50 flex justify-end">
           <div
-            className="fixed inset-0 bg-[#1A1915]/20 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-[#19212D]/20 backdrop-blur-[1px]"
             onClick={() => setPreviewInvoice(null)}
           />
-          <aside className="relative z-10 flex h-full w-full max-w-2xl flex-col border-l border-[#E5E4DF] bg-[#FAF9F5] shadow-2xl">
-            <header className="flex items-center justify-between border-b border-[#E5E4DF] bg-white px-5 py-4">
+          <aside className="relative z-10 flex h-full w-full max-w-2xl flex-col border-l border-[#E1E4E8] bg-[#FFFFFF] shadow-2xl">
+            <header className="flex items-center justify-between border-b border-[#E1E4E8] bg-white px-5 py-4">
               <div className="flex items-center gap-2">
-                <ReceiptText className="h-4 w-4 text-[#D97757]" />
-                <span className="font-display text-base font-semibold text-[#1A1915]">
+                <ReceiptText className="h-4 w-4 text-[#B54708]" />
+                <span className="font-display text-base font-semibold text-[#19212D]">
                   {previewInvoice.invoice_number} — {previewInvoice.customer}
                 </span>
               </div>
@@ -360,11 +360,11 @@ export function CreatedInvoicesClient({
                 </Button>
               </div>
             </header>
-            <div className="flex-1 bg-[#EFECE5] p-3">
+            <div className="flex-1 bg-[#F1F3F6] p-3">
               <iframe
                 src={`/api/voice-invoices/${previewInvoice.id}/pdf`}
                 title="Created Invoice PDF"
-                className="h-full w-full rounded-xl border border-[#E5E4DF] bg-white"
+                className="h-full w-full rounded-xl border border-[#E1E4E8] bg-white"
               />
             </div>
           </aside>

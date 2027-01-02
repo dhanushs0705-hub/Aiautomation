@@ -1,13 +1,8 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { PUBLIC_API_PATHS, configuredAppOrigin, isCrossSiteMutation } from "@/lib/auth-policy";
 
 const PUBLIC_PATHS = new Set(["/login", "/auth/callback", "/account-suspended"]);
-const PUBLIC_API_PREFIXES = [
-  "/api/auth/username-login",
-  "/api/auth/forgot-password",
-  "/api/webhooks/whatsapp",
-];
-
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -22,16 +17,26 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // Allow public webhooks & username login API without session
-  if (PUBLIC_API_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
-    return NextResponse.next();
+  // Only the precise webhook has its own signature verification.
+  if (pathname === "/api/webhooks/whatsapp") return NextResponse.next();
+  const trustedOrigin = configuredAppOrigin(
+    process.env.NEXT_PUBLIC_APP_URL,
+    process.env.NODE_ENV === "development" ? request.nextUrl.origin : undefined,
+  );
+  if (pathname.startsWith("/api/") && !["GET", "HEAD", "OPTIONS"].includes(request.method)) {
+    if (!trustedOrigin) return NextResponse.json({ error: "Application origin is not configured." }, { status: 503 });
+    if (isCrossSiteMutation(request.method, request.headers.get("origin"), request.headers.get("sec-fetch-site"), trustedOrigin)) {
+      return NextResponse.json({ error: "Cross-site request rejected." }, { status: 403 });
+    }
   }
+  if (PUBLIC_API_PATHS.has(pathname)) return NextResponse.next();
 
   // If Supabase env vars aren't configured yet, let pages render helpful setup info
   if (
     !process.env.NEXT_PUBLIC_SUPABASE_URL ||
     !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   ) {
+    if (pathname.startsWith("/api/")) return NextResponse.json({ error: "Authentication is not configured." }, { status: 503 });
     return NextResponse.next();
   }
 

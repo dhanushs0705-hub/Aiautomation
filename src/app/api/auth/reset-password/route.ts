@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
+import {RECOVERY_COOKIE,sessionId,verifyRecoveryProof} from "@/lib/supabase/recovery-proof";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 
 const resetSchema = z
   .object({
@@ -31,6 +31,12 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const {data:session} = await supabase.auth.getSession();
+    const sid=sessionId(session.session?.access_token);
+    const secret=process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if(!sid||!secret||!verifyRecoveryProof(request.cookies.get(RECOVERY_COOKIE)?.value,user.id,sid,secret)){
+      return NextResponse.json({error:"Verify a fresh email recovery code first."},{status:403});
+    }
     const body = await request.json();
     const parsed = resetSchema.safeParse(body);
     if (!parsed.success) {
@@ -40,20 +46,19 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const admin = createAdminSupabaseClient();
-    const { error: updateError } = await admin.auth.admin.updateUserById(
-      user.id,
-      { password: parsed.data.password }
-    );
+    const { error: updateError } = await supabase.auth.updateUser({ password: parsed.data.password });
 
     if (updateError) {
       return NextResponse.json(
-        { error: updateError.message },
+        { error: "Unable to update password. Request a fresh reset link or sign in again." },
         { status: 500 }
       );
     }
 
-    return NextResponse.json({ success: true, redirectTo: "/upload" });
+    await supabase.auth.signOut({scope:"global"});
+    const response=NextResponse.json({success:true,redirectTo:"/login"});
+    response.cookies.set(RECOVERY_COOKIE,"",{path:"/api/auth/reset-password",maxAge:0,httpOnly:true,sameSite:"strict"});
+    return response;
   } catch (err) {
     console.error("[POST /api/auth/reset-password] Error:", err);
     return NextResponse.json(

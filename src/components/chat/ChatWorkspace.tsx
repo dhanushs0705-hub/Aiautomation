@@ -69,7 +69,7 @@ function MessageContent({
         key={`cit-${id}-${match.index}`}
         type="button"
         onClick={() => onOpenInvoice(id, meta)}
-        className="mx-0.5 inline-flex items-center gap-1.5 rounded-full border border-[#F0D1C5] bg-[#FBF0EC] px-2.5 py-0.5 text-xs font-medium text-[#B85738] transition-colors hover:bg-[#F5E0D7] cursor-pointer align-baseline"
+        className="mx-0.5 inline-flex items-center gap-1.5 rounded-full border border-[#F0D1C5] bg-[#FFF1E7] px-2.5 py-0.5 text-xs font-medium text-[#993B08] transition-colors hover:bg-[#F5E0D7] cursor-pointer align-baseline"
       >
         <FileText className="h-3 w-3 shrink-0" />
         <span>{vendor}</span>
@@ -173,16 +173,16 @@ export function ChatWorkspace({
   return (
     <div className="mx-auto flex h-screen w-full max-w-4xl flex-col px-4 pt-6 pb-4">
       {/* Header */}
-      <header className="mb-4 flex items-center justify-between border-b border-[#E5E4DF] pb-3.5">
+      <header className="mb-4 flex items-center justify-between border-b border-[#E1E4E8] pb-3.5">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FBF0EC] text-[#D97757]">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FFF1E7] text-[#B54708]">
             <CalendarSearch className="h-4 w-4" />
           </div>
           <div>
-            <h1 className="font-display text-base font-semibold text-[#1A1915]">
+            <h1 className="font-display text-base font-semibold text-[#19212D]">
               AI Invoice Finder
             </h1>
-            <p className="text-[11px] text-[#6B6961]">
+            <p className="text-[11px] text-[#596270]">
               Tool-augmented date, category &amp; semantic search across your
               archived PDFs
             </p>
@@ -194,13 +194,13 @@ export function ChatWorkspace({
       <div className="flex-1 space-y-5 overflow-y-auto pr-1">
         {messages.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center py-10 text-center">
-            <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl border border-[#E5E4DF] bg-white text-[#D97757] shadow-2xs">
+            <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl border border-[#E1E4E8] bg-white text-[#B54708] shadow-2xs">
               <Sparkles className="h-5 w-5" />
             </div>
-            <h2 className="font-display text-xl font-semibold text-[#1A1915]">
+            <h2 className="font-display text-xl font-semibold text-[#19212D]">
               Ask anything about your invoices
             </h2>
-            <p className="mt-1.5 max-w-md text-xs leading-relaxed text-[#6B6961]">
+            <p className="mt-1.5 max-w-md text-xs leading-relaxed text-[#596270]">
               Folio executes exact SQL date-range queries, category
               aggregations, and pgvector semantic search—and cites clickable PDF
               artifacts.
@@ -211,7 +211,7 @@ export function ChatWorkspace({
                   key={prompt}
                   type="button"
                   onClick={() => void sendMessage(prompt)}
-                  className="rounded-xl border border-[#E5E4DF] bg-white px-4 py-3 text-left text-xs font-medium text-[#1A1915] transition-all hover:border-[#D97757]/60 hover:bg-[#FBF0EC]/40 cursor-pointer"
+                  className="rounded-xl border border-[#E1E4E8] bg-white px-4 py-3 text-left text-xs font-medium text-[#19212D] transition-all hover:border-[#B54708]/60 hover:bg-[#FFF1E7]/40 cursor-pointer"
                 >
                   {prompt}
                 </button>
@@ -236,8 +236,8 @@ export function ChatWorkspace({
                 <div
                   className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm ${
                     isUser
-                      ? "bg-[#1A1915] text-[#FAF9F5]"
-                      : "border border-[#E5E4DF] bg-white text-[#1A1915] shadow-2xs"
+                      ? "bg-[#19212D] text-[#FFFFFF]"
+                      : "border border-[#E1E4E8] bg-white text-[#19212D] shadow-2xs"
                   }`}
                 >
                   {/* Tool Call Transparency Pills */}
@@ -246,9 +246,9 @@ export function ChatWorkspace({
                       {tools.map((t, idx) => (
                         <span
                           key={idx}
-                          className="inline-flex items-center gap-1 rounded-md bg-[#F4F3EE] px-2 py-0.5 font-mono-num text-[10px] text-[#57544D]"
+                          className="inline-flex items-center gap-1 rounded-md bg-[#F7F8FA] px-2 py-0.5 font-mono-num text-[10px] text-[#495567]"
                         >
-                          <Database className="h-2.5 w-2.5 text-[#D97757]" />
+                          <Database className="h-2.5 w-2.5 text-[#B54708]" />
                           {t.tool}
                           {t.result_count !== undefined &&
                             ` (${t.result_count})`}
@@ -274,14 +274,14 @@ export function ChatWorkspace({
                             key={id}
                             type="button"
                             onClick={() => openArtifact(id, meta)}
-                            className="flex items-center gap-2 rounded-xl border border-[#E5E4DF] bg-[#FAF9F5] px-3 py-1.5 text-left text-xs transition-all hover:border-[#D97757] hover:bg-[#FBF0EC]/60 cursor-pointer"
+                            className="flex items-center gap-2 rounded-xl border border-[#E1E4E8] bg-[#FFFFFF] px-3 py-1.5 text-left text-xs transition-all hover:border-[#B54708] hover:bg-[#FFF1E7]/60 cursor-pointer"
                           >
-                            <FileText className="h-3.5 w-3.5 shrink-0 text-[#D97757]" />
+                            <FileText className="h-3.5 w-3.5 shrink-0 text-[#B54708]" />
                             <div>
-                              <p className="font-medium text-[#1A1915]">
+                              <p className="font-medium text-[#19212D]">
                                 {meta.vendor_name}
                               </p>
-                              <p className="font-mono-num text-[10px] text-[#6B6961]">
+                              <p className="font-mono-num text-[10px] text-[#596270]">
                                 {formatShortDate(meta.invoice_date)} •{" "}
                                 {formatCurrency(
                                   Number(meta.total_amount || 0),
@@ -301,8 +301,8 @@ export function ChatWorkspace({
         )}
 
         {sending && (
-          <div className="flex items-center gap-2 text-xs text-[#6B6961]">
-            <Loader2 className="h-3.5 w-3.5 animate-spin text-[#D97757]" />
+          <div className="flex items-center gap-2 text-xs text-[#596270]">
+            <Loader2 className="h-3.5 w-3.5 animate-spin text-[#B54708]" />
             Querying your invoice vault...
           </div>
         )}
@@ -316,7 +316,7 @@ export function ChatWorkspace({
           e.preventDefault();
           void sendMessage(input);
         }}
-        className="mt-3 rounded-2xl border border-[#E5E4DF] bg-white p-2.5 shadow-sm focus-within:border-[#D97757]"
+        className="mt-3 rounded-2xl border border-[#E1E4E8] bg-white p-2.5 shadow-sm focus-within:border-[#B54708]"
       >
         <div className="flex items-end gap-2">
           <Textarea

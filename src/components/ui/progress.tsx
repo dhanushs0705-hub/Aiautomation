@@ -20,7 +20,7 @@ const Progress = React.forwardRef<
   >
     <ProgressPrimitive.Indicator
       className={cn(
-        "h-full w-full flex-1 bg-[#D97757] transition-all duration-300",
+        "h-full w-full flex-1 bg-[#B54708] transition-all duration-300",
         indicatorClassName
       )}
       style={{ transform: `translateX(-${100 - Math.min(100, Math.max(0, value || 0))}%)` }}

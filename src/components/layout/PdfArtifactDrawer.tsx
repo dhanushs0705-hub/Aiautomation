@@ -69,25 +69,25 @@ export function PdfArtifactDrawer() {
     <div className="fixed inset-0 z-50 flex justify-end">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-[#1A1915]/20 backdrop-blur-[1px] transition-opacity"
+        className="fixed inset-0 bg-[#19212D]/20 backdrop-blur-[1px] transition-opacity"
         onClick={closeArtifact}
       />
 
       {/* Slide-over panel */}
-      <aside className="relative z-10 flex h-full w-full max-w-2xl flex-col border-l border-[#E5E4DF] bg-[#FAF9F5] shadow-2xl animate-folio-in">
+      <aside className="relative z-10 flex h-full w-full max-w-2xl flex-col border-l border-[#E1E4E8] bg-[#FFFFFF] shadow-2xl animate-folio-in">
         {/* Header */}
-        <header className="flex items-start justify-between gap-4 border-b border-[#E5E4DF] bg-white px-5 py-4">
+        <header className="flex items-start justify-between gap-4 border-b border-[#E1E4E8] bg-white px-5 py-4">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <FileText className="h-4 w-4 shrink-0 text-[#D97757]" />
-              <h2 className="truncate font-display text-base font-semibold text-[#1A1915]">
+              <FileText className="h-4 w-4 shrink-0 text-[#B54708]" />
+              <h2 className="truncate font-display text-base font-semibold text-[#19212D]">
                 {invoice?.vendor_name || "Invoice Artifact"}
               </h2>
               {loading && (
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#96938A]" />
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#687282]" />
               )}
             </div>
-            <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-[#6B6961]">
+            <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-[#596270]">
               {invoice?.invoice_date && (
                 <span className="inline-flex items-center gap-1">
                   <Calendar className="h-3 w-3" />
@@ -95,7 +95,7 @@ export function PdfArtifactDrawer() {
                 </span>
               )}
               {invoice?.invoice_number && (
-                <span className="font-mono-num rounded bg-[#F4F3EE] px-1.5 py-0.5 text-[11px] text-[#57544D]">
+                <span className="font-mono-num rounded bg-[#F7F8FA] px-1.5 py-0.5 text-[11px] text-[#495567]">
                   #{invoice.invoice_number}
                 </span>
               )}
@@ -106,7 +106,7 @@ export function PdfArtifactDrawer() {
                 </Badge>
               )}
               {invoice?.total_amount !== undefined && (
-                <span className="font-mono-num font-semibold text-[#1A1915]">
+                <span className="font-mono-num font-semibold text-[#19212D]">
                   {formatCurrency(
                     Number(invoice.total_amount),
                     invoice.currency || "INR"
@@ -146,19 +146,19 @@ export function PdfArtifactDrawer() {
 
         {/* Executive Summary Strip */}
         {invoice?.executive_summary && (
-          <div className="border-b border-[#E5E4DF] bg-[#FBF0EC]/45 px-5 py-3">
-            <p className="text-[11px] font-medium uppercase tracking-wider text-[#B85738]">
+          <div className="border-b border-[#E1E4E8] bg-[#FFF1E7]/45 px-5 py-3">
+            <p className="text-[11px] font-medium uppercase tracking-wider text-[#993B08]">
               AI Summary
             </p>
-            <p className="mt-1 text-xs leading-relaxed text-[#2F2D27]">
+            <p className="mt-1 text-xs leading-relaxed text-[#293342]">
               {invoice.executive_summary}
             </p>
           </div>
         )}
 
         {/* PDF Preview Iframe */}
-        <div className="flex-1 bg-[#EFECE5] p-3">
-          <div className="h-full w-full overflow-hidden rounded-xl border border-[#E5E4DF] bg-white shadow-inner">
+        <div className="flex-1 bg-[#F1F3F6] p-3">
+          <div className="h-full w-full overflow-hidden rounded-xl border border-[#E1E4E8] bg-white shadow-inner">
             <iframe
               key={activeInvoiceId}
               src={`${pdfUrl}#toolbar=1&navpanes=0`}

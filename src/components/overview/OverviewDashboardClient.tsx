@@ -82,13 +82,13 @@ export function OverviewDashboardClient({
       {/* Header */}
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#D97757]">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#B54708]">
             Financial Intelligence
           </p>
-          <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-[#1A1915]">
+          <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-[#19212D]">
             Spend Overview
           </h1>
-          <p className="mt-1 text-xs text-[#6B6961]">
+          <p className="mt-1 text-xs text-[#596270]">
             Real-time spend breakdown across categories, monthly trends, and
             top vendors.
           </p>
@@ -112,14 +112,14 @@ export function OverviewDashboardClient({
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between">
               <CardDescription>Total Spend (This Month)</CardDescription>
-              <Wallet className="h-4 w-4 text-[#D97757]" />
+              <Wallet className="h-4 w-4 text-[#B54708]" />
             </div>
             <CardTitle className="font-mono-num text-2xl font-semibold">
               {formatCurrency(thisMonthSpend, currency)}
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-[11px] text-[#7A776E]">
+            <p className="text-[11px] text-[#687282]">
               Current calendar month total
             </p>
           </CardContent>
@@ -136,7 +136,7 @@ export function OverviewDashboardClient({
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-[11px] text-[#7A776E]">
+            <p className="text-[11px] text-[#687282]">
               Cumulative archived invoice spend
             </p>
           </CardContent>
@@ -153,7 +153,7 @@ export function OverviewDashboardClient({
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-[11px] text-[#7A776E]">
+            <p className="text-[11px] text-[#687282]">
               Deduplicated archival PDFs
             </p>
           </CardContent>
@@ -163,14 +163,14 @@ export function OverviewDashboardClient({
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between">
               <CardDescription>Top Spending Category</CardDescription>
-              <Award className="h-4 w-4 text-[#B8864E]" />
+              <Award className="h-4 w-4 text-[#925419]" />
             </div>
             <CardTitle className="truncate text-xl font-semibold">
               {topCategory ? topCategory.category : "—"}
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="font-mono-num text-[11px] text-[#7A776E]">
+            <p className="font-mono-num text-[11px] text-[#687282]">
               {topCategory
                 ? `${formatCurrency(topCategory.amount, currency)} total`
                 : "Upload invoices to see insights"}
@@ -190,7 +190,7 @@ export function OverviewDashboardClient({
           </CardHeader>
           <CardContent>
             {categoryBreakdown.length === 0 ? (
-              <div className="flex h-64 items-center justify-center text-xs text-[#96938A]">
+              <div className="flex h-64 items-center justify-center text-xs text-[#687282]">
                 No spend data yet.
               </div>
             ) : (
@@ -211,7 +211,7 @@ export function OverviewDashboardClient({
                         {categoryBreakdown.map((entry) => (
                           <Cell
                             key={entry.category}
-                            fill={CATEGORY_COLORS[entry.category] || "#8C8A83"}
+                            fill={CATEGORY_COLORS[entry.category] || "#596270"}
                           />
                         ))}
                       </Pie>
@@ -219,7 +219,7 @@ export function OverviewDashboardClient({
                         formatter={(val: number) => formatCurrency(val, currency)}
                         contentStyle={{
                           borderRadius: 12,
-                          border: "1px solid #E5E4DF",
+                          border: "1px solid #E1E4E8",
                           fontSize: 12,
                         }}
                       />
@@ -237,16 +237,16 @@ export function OverviewDashboardClient({
                           className="h-2.5 w-2.5 rounded-full"
                           style={{
                             backgroundColor:
-                              CATEGORY_COLORS[c.category] || "#8C8A83",
+                              CATEGORY_COLORS[c.category] || "#596270",
                           }}
                         />
-                        <span className="font-medium text-[#1A1915]">
+                        <span className="font-medium text-[#19212D]">
                           {c.category}
                         </span>
                       </div>
-                      <div className="font-mono-num flex items-center gap-2.5 text-[#57544D]">
+                      <div className="font-mono-num flex items-center gap-2.5 text-[#495567]">
                         <span>{formatCurrency(c.amount, currency)}</span>
-                        <span className="w-11 text-right text-[11px] text-[#8C8A83]">
+                        <span className="w-11 text-right text-[11px] text-[#596270]">
                           {c.sharePct}%
                         </span>
                       </div>
@@ -267,7 +267,7 @@ export function OverviewDashboardClient({
           </CardHeader>
           <CardContent>
             {categoryBreakdown.length === 0 ? (
-              <div className="flex h-72 items-center justify-center text-xs text-[#96938A]">
+              <div className="flex h-72 items-center justify-center text-xs text-[#687282]">
                 No spend data yet.
               </div>
             ) : (
@@ -278,22 +278,22 @@ export function OverviewDashboardClient({
                     layout="vertical"
                     margin={{ top: 4, right: 20, left: 24, bottom: 4 }}
                   >
-                    <CartesianGrid strokeDasharray="3 3" stroke="#EFECE5" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#F1F3F6" />
                     <XAxis
                       type="number"
-                      tick={{ fontSize: 11, fill: "#6B6961" }}
+                      tick={{ fontSize: 11, fill: "#596270" }}
                     />
                     <YAxis
                       type="category"
                       dataKey="category"
                       width={130}
-                      tick={{ fontSize: 11, fill: "#1A1915" }}
+                      tick={{ fontSize: 11, fill: "#19212D" }}
                     />
                     <Tooltip
                       formatter={(val: number) => formatCurrency(val, currency)}
                       contentStyle={{
                         borderRadius: 12,
-                        border: "1px solid #E5E4DF",
+                        border: "1px solid #E1E4E8",
                         fontSize: 12,
                       }}
                     />
@@ -301,7 +301,7 @@ export function OverviewDashboardClient({
                       {categoryBreakdown.map((entry) => (
                         <Cell
                           key={entry.category}
-                          fill={CATEGORY_COLORS[entry.category] || "#D97757"}
+                          fill={CATEGORY_COLORS[entry.category] || "#B54708"}
                         />
                       ))}
                     </Bar>
@@ -324,7 +324,7 @@ export function OverviewDashboardClient({
           </CardHeader>
           <CardContent>
             {monthlyTrend.length === 0 ? (
-              <div className="flex h-64 items-center justify-center text-xs text-[#96938A]">
+              <div className="flex h-64 items-center justify-center text-xs text-[#687282]">
                 No monthly trend data yet.
               </div>
             ) : (
@@ -334,26 +334,26 @@ export function OverviewDashboardClient({
                     data={monthlyTrend}
                     margin={{ top: 10, right: 16, left: 8, bottom: 4 }}
                   >
-                    <CartesianGrid strokeDasharray="3 3" stroke="#EFECE5" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#F1F3F6" />
                     <XAxis
                       dataKey="label"
-                      tick={{ fontSize: 11, fill: "#6B6961" }}
+                      tick={{ fontSize: 11, fill: "#596270" }}
                     />
-                    <YAxis tick={{ fontSize: 11, fill: "#6B6961" }} />
+                    <YAxis tick={{ fontSize: 11, fill: "#596270" }} />
                     <Tooltip
                       formatter={(val: number) => formatCurrency(val, currency)}
                       contentStyle={{
                         borderRadius: 12,
-                        border: "1px solid #E5E4DF",
+                        border: "1px solid #E1E4E8",
                         fontSize: 12,
                       }}
                     />
                     <Line
                       type="monotone"
                       dataKey="amount"
-                      stroke="#D97757"
+                      stroke="#B54708"
                       strokeWidth={2.5}
-                      dot={{ r: 4, fill: "#D97757", strokeWidth: 0 }}
+                      dot={{ r: 4, fill: "#B54708", strokeWidth: 0 }}
                       activeDot={{ r: 6 }}
                     />
                   </LineChart>
@@ -372,7 +372,7 @@ export function OverviewDashboardClient({
           </CardHeader>
           <CardContent>
             {topVendors.length === 0 ? (
-              <div className="flex h-64 items-center justify-center text-xs text-[#96938A]">
+              <div className="flex h-64 items-center justify-center text-xs text-[#687282]">
                 No vendors recorded yet.
               </div>
             ) : (
@@ -380,23 +380,23 @@ export function OverviewDashboardClient({
                 {topVendors.map((v, idx) => (
                   <div
                     key={v.vendor}
-                    className="flex items-center justify-between rounded-xl border border-[#F0EFEA] bg-[#FAF9F5] px-3.5 py-2.5"
+                    className="flex items-center justify-between rounded-xl border border-[#F0EFEA] bg-[#FFFFFF] px-3.5 py-2.5"
                   >
                     <div className="flex min-w-0 items-center gap-3">
-                      <span className="font-mono-num flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-[11px] font-semibold text-[#57544D] border border-[#E5E4DF]">
+                      <span className="font-mono-num flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-[11px] font-semibold text-[#495567] border border-[#E1E4E8]">
                         {idx + 1}
                       </span>
                       <div className="min-w-0">
-                        <p className="truncate text-xs font-semibold text-[#1A1915]">
+                        <p className="truncate text-xs font-semibold text-[#19212D]">
                           {v.vendor}
                         </p>
-                        <p className="text-[11px] text-[#7A776E]">
+                        <p className="text-[11px] text-[#687282]">
                           {v.count} invoice{v.count === 1 ? "" : "s"} • Last{" "}
                           {v.lastDate}
                         </p>
                       </div>
                     </div>
-                    <span className="font-mono-num shrink-0 text-xs font-semibold text-[#1A1915]">
+                    <span className="font-mono-num shrink-0 text-xs font-semibold text-[#19212D]">
                       {formatCurrency(v.amount, currency)}
                     </span>
                   </div>

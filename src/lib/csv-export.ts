@@ -1,4 +1,5 @@
 import * as XLSX from "xlsx";
+import { escapeCsvCell } from "./csv-cell";
 import type { Invoice } from "@/types/database";
 
 function formatInvoiceRow(inv: Invoice) {
@@ -22,14 +23,6 @@ function formatInvoiceRow(inv: Invoice) {
       .join(" | "),
     "Uploaded At": inv.created_at,
   };
-}
-
-function escapeCsvCell(value: unknown): string {
-  const str = String(value ?? "");
-  if (/[",\r\n]/.test(str)) {
-    return `"${str.replace(/"/g, '""')}"`;
-  }
-  return str;
 }
 
 export function generateInvoicesCsv(invoices: Invoice[]): string {

@@ -38,13 +38,13 @@ export function UploadWorkspaceClient({
       {/* Page Header */}
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#D97757]">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#B54708]">
             Ingest &amp; Normalize
           </p>
-          <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-[#1A1915]">
+          <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-[#19212D]">
             Invoice &amp; Receipt Workspace
           </h1>
-          <p className="mt-1 text-xs text-[#6B6961]">
+          <p className="mt-1 text-xs text-[#596270]">
             Upload messy WhatsApp screenshots, PDFs, Word docs, or Excel
             sheets. Folio deduplicates, summarizes, and archives them as A4
             PDFs.
@@ -67,8 +67,8 @@ export function UploadWorkspaceClient({
       {activeInvoice ? (
         <section className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-2 font-display text-sm font-semibold text-[#1A1915]">
-              <FileCheck2 className="h-4 w-4 text-[#D97757]" />
+            <h2 className="flex items-center gap-2 font-display text-sm font-semibold text-[#19212D]">
+              <FileCheck2 className="h-4 w-4 text-[#B54708]" />
               Split-Pane Artifact Review
             </h2>
           </div>
@@ -88,7 +88,7 @@ export function UploadWorkspaceClient({
       {/* Recently Archived Strip */}
       {recent.length > 0 && (
         <section className="space-y-3">
-          <h2 className="font-display text-sm font-semibold text-[#1A1915]">
+          <h2 className="font-display text-sm font-semibold text-[#19212D]">
             Recently Archived
           </h2>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -100,12 +100,12 @@ export function UploadWorkspaceClient({
                   onClick={() => setActiveInvoice(inv)}
                   className={`cursor-pointer rounded-xl border p-4 transition-all ${
                     isSelected
-                      ? "border-[#D97757] bg-[#FBF0EC]/35 shadow-xs"
-                      : "border-[#E5E4DF] bg-white hover:border-[#D4D2C9]"
+                      ? "border-[#B54708] bg-[#FFF1E7]/35 shadow-xs"
+                      : "border-[#E1E4E8] bg-white hover:border-[#C9CED6]"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <p className="truncate text-sm font-semibold text-[#1A1915]">
+                    <p className="truncate text-sm font-semibold text-[#19212D]">
                       {inv.vendor_name}
                     </p>
                     <button
@@ -114,12 +114,12 @@ export function UploadWorkspaceClient({
                         e.stopPropagation();
                         openArtifact(inv.id, inv);
                       }}
-                      className="text-[11px] font-medium text-[#D97757] hover:underline cursor-pointer"
+                      className="text-[11px] font-medium text-[#B54708] hover:underline cursor-pointer"
                     >
                       PDF
                     </button>
                   </div>
-                  <p className="mt-1 font-mono-num text-base font-semibold text-[#1A1915]">
+                  <p className="mt-1 font-mono-num text-base font-semibold text-[#19212D]">
                     {formatCurrency(Number(inv.total_amount), inv.currency)}
                   </p>
                   <div className="mt-2.5 flex items-center justify-between gap-2">
@@ -131,7 +131,7 @@ export function UploadWorkspaceClient({
                     >
                       {inv.category}
                     </Badge>
-                    <span className="text-[11px] text-[#7A776E]">
+                    <span className="text-[11px] text-[#687282]">
                       {formatShortDate(inv.invoice_date)}
                     </span>
                   </div>

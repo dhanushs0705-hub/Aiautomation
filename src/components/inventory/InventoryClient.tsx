@@ -16,7 +16,6 @@ import {
   Search,
   CheckCircle2,
   XCircle,
-  Sparkles,
   Loader2,
 } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
@@ -36,8 +35,13 @@ type InvTab =
 export function InventoryClient() {
   const [tab, setTab] = useState<InvTab>("dashboard");
   const [data, setData] = useState<any>(null);
+  const [loadError,setLoadError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [seeding, setSeeding] = useState(false);
+  const [setupOpen, setSetupOpen] = useState(false);
+  const [setupBusy, setSetupBusy] = useState(false);
+  const [setupKind, setSetupKind] = useState<"location" | "supplier">("location");
+  const [setupName,setSetupName] = useState("");
+  const [setupCode,setSetupCode] = useState("");
 
   const [catalogSearch, setCatalogSearch] = useState("");
   const [ledgerSearch, setLedgerSearch] = useState("");
@@ -56,8 +60,8 @@ export function InventoryClient() {
     try {
       const res = await fetch("/api/inventory/overview");
       const json = await res.json();
-      if (res.ok) setData(json);
-    } finally {
+      if (res.ok) {setData(json);setLoadError(null);} else setLoadError(json.error || "Unable to load inventory.");
+    } catch { setLoadError("Unable to load inventory. Check your connection."); } finally {
       setLoading(false);
     }
   }, []);
@@ -66,25 +70,26 @@ export function InventoryClient() {
     void loadOverview();
   }, [loadOverview]);
 
-  async function handleSeed() {
-    setSeeding(true);
+  async function handleSetup(e: React.FormEvent) {
+    e.preventDefault();
+    if (setupBusy) return;
+    setSetupBusy(true);
     try {
-      const res = await fetch("/api/inventory/seed", { method: "POST" });
-      const json = await res.json();
-      if (!res.ok) {
-        toast.error(json.error || "Failed to load sample data.");
-        return;
-      }
-      toast.success("Loaded 2 locations, 3 suppliers, and sample SKUs!");
-      await loadOverview();
-    } finally {
-      setSeeding(false);
-    }
+      const res = await fetch("/api/inventory/setup", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(setupKind === "location" ? {kind:setupKind,name:setupName,code:setupCode,type:"RETAIL_STORE"} : {kind:setupKind,name:setupName}),
+      });
+      const result = await res.json();
+      if (!res.ok) { toast.error(result.error || "Unable to save."); return; }
+      setSetupName(""); setSetupCode(""); setSetupOpen(false);
+      toast.success("Saved."); await loadOverview();
+    } catch { toast.error("Unable to save. Try again."); } finally { setSetupBusy(false); }
   }
 
   async function handleQuickDraftPo(alert: any) {
-    const sup = data?.suppliers?.[0];
-    if (!sup) return toast.error("No suppliers found.");
+    const suppliers = data?.suppliers ?? [];
+    if (suppliers.length !== 1) { setShowNewPo(true); return; }
+    const sup = suppliers[0];
     const res = await fetch("/api/inventory/purchase-orders", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -150,8 +155,8 @@ export function InventoryClient() {
 
   if (loading && !data) {
     return (
-      <div className="flex h-96 items-center justify-center text-xs text-[#6B6961]">
-        <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#D97757]" />
+      <div className="flex h-96 items-center justify-center text-xs text-[#596270]">
+        <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#B54708]" />
         Loading Inventory System...
       </div>
     );
@@ -161,13 +166,13 @@ export function InventoryClient() {
     return (
       <div className="mx-auto max-w-2xl px-6 py-16 text-center">
         <Card className="p-8 space-y-3">
-          <Boxes className="mx-auto h-10 w-10 text-[#D97757]" />
-          <h1 className="font-display text-xl font-semibold text-[#1A1915]">
+          <Boxes className="mx-auto h-10 w-10 text-[#B54708]" />
+          <h1 className="font-display text-xl font-semibold text-[#19212D]">
             Run Inventory Migration in Supabase
           </h1>
-          <p className="text-xs text-[#6B6961]">
+          <p className="text-xs text-[#596270]">
             Paste and run{" "}
-            <code className="rounded bg-[#F4F3EE] px-1.5 py-0.5 font-mono-num">
+            <code className="rounded bg-[#F7F8FA] px-1.5 py-0.5 font-mono-num">
               supabase/migrations/0005_inventory_system.sql
             </code>{" "}
             in your Supabase SQL Editor, then refresh this page.
@@ -180,6 +185,7 @@ export function InventoryClient() {
     );
   }
 
+  if (loadError) return <div role="alert" className="m-6 rounded-xl border border-border p-6"><p>{loadError}</p><Button className="mt-4" onClick={() => void loadOverview()}>Retry</Button></div>;
   const locations = data?.locations ?? [];
   const categories = data?.categories ?? [];
   const suppliers = data?.suppliers ?? [];
@@ -222,32 +228,30 @@ export function InventoryClient() {
     <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8 animate-folio-in">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#D97757]">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#B54708]">
             Multi-Location Inventory Management
           </p>
-          <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-[#1A1915]">
+          <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-[#19212D]">
             Inventory &amp; Stock Ledger
           </h1>
-          <p className="mt-1 text-xs text-[#6B6961]">
+          <p className="mt-1 text-xs text-[#596270]">
             3-bucket stock (Physical / Reserved / Available), atomic POs &amp;
             Sales Orders, and immutable audit ledger.
           </p>
         </div>
 
-        {locations.length === 0 && (
-          <Button onClick={handleSeed} disabled={seeding}>
-            {seeding ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Sparkles className="h-4 w-4" />
-            )}
-            Load Sample Data (2 Locations, 3 Suppliers, 8 SKUs)
-          </Button>
-        )}
+        <Button onClick={() => setSetupOpen(v => !v)}><Plus size={16}/> Add location or supplier</Button>
       </header>
 
+      {locations.length === 0 && <div className="rounded-xl border border-border bg-white p-5"><h2 className="font-semibold">Start with your real shop</h2><p className="mt-1 text-sm text-muted">Add a location and supplier, then enter your catalog and opening stock. No sample records are generated.</p></div>}
+      {setupOpen && <form onSubmit={handleSetup} className="rounded-xl border border-border bg-white p-5 space-y-3">
+        <label className="block text-sm font-medium">Record type<select className="ml-3 rounded border border-border p-2" value={setupKind} onChange={e => setSetupKind(e.target.value === "supplier" ? "supplier":"location")}><option value="location">Location</option><option value="supplier">Supplier</option></select></label>
+        <label className="block text-sm">Name<Input required maxLength={100} value={setupName} onChange={e => setSetupName(e.target.value)} /></label>
+        {setupKind === "location" && <label className="block text-sm">Location code<Input required pattern="[A-Za-z0-9_-]{2,30}" value={setupCode} onChange={e => setSetupCode(e.target.value)} /></label>}
+        <div className="flex gap-2"><Button type="submit" disabled={setupBusy}>{setupBusy ? "Saving…":"Save"}</Button><Button type="button" variant="outline" onClick={() => setSetupOpen(false)}>Cancel</Button></div>
+      </form>}
       {/* Sub-navigation */}
-      <div className="flex flex-wrap gap-1.5 rounded-xl border border-[#E5E4DF] bg-white p-1.5">
+      <div className="flex flex-wrap gap-1.5 rounded-xl border border-[#E1E4E8] bg-white p-1.5">
         {tabs.map((t) => {
           const Icon = t.icon;
           const active = tab === t.id;
@@ -258,8 +262,8 @@ export function InventoryClient() {
               onClick={() => setTab(t.id)}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                 active
-                  ? "bg-[#FBF0EC] text-[#B85738]"
-                  : "text-[#57544D] hover:bg-[#F4F3EE]"
+                  ? "bg-[#FFF1E7] text-[#993B08]"
+                  : "text-[#495567] hover:bg-[#F7F8FA]"
               }`}
             >
               <Icon className="h-3.5 w-3.5" />
@@ -275,7 +279,7 @@ export function InventoryClient() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
             <Card>
               <CardHeader className="pb-2">
-                <p className="text-xs text-[#6B6961]">Valuation (Cost)</p>
+                <p className="text-xs text-[#596270]">Valuation (Cost)</p>
                 <CardTitle className="font-mono-num text-xl">
                   {formatCurrency(data?.kpis?.totalCostValuation ?? 0)}
                 </CardTitle>
@@ -283,7 +287,7 @@ export function InventoryClient() {
             </Card>
             <Card>
               <CardHeader className="pb-2">
-                <p className="text-xs text-[#6B6961]">Valuation (Retail)</p>
+                <p className="text-xs text-[#596270]">Valuation (Retail)</p>
                 <CardTitle className="font-mono-num text-xl">
                   {formatCurrency(data?.kpis?.totalRetailValuation ?? 0)}
                 </CardTitle>
@@ -291,15 +295,15 @@ export function InventoryClient() {
             </Card>
             <Card>
               <CardHeader className="pb-2">
-                <p className="text-xs text-[#6B6961]">Low-Stock Alerts</p>
-                <CardTitle className="font-mono-num text-xl text-[#B8864E]">
+                <p className="text-xs text-[#596270]">Low-Stock Alerts</p>
+                <CardTitle className="font-mono-num text-xl text-[#925419]">
                   {data?.kpis?.lowStockCount ?? 0}
                 </CardTitle>
               </CardHeader>
             </Card>
             <Card>
               <CardHeader className="pb-2">
-                <p className="text-xs text-[#6B6961]">Pending POs</p>
+                <p className="text-xs text-[#596270]">Pending POs</p>
                 <CardTitle className="font-mono-num text-xl text-[#5B7C99]">
                   {data?.kpis?.pendingPoCount ?? 0}
                 </CardTitle>
@@ -307,7 +311,7 @@ export function InventoryClient() {
             </Card>
             <Card>
               <CardHeader className="pb-2">
-                <p className="text-xs text-[#6B6961]">Today&apos;s Sales</p>
+                <p className="text-xs text-[#596270]">Today&apos;s Sales</p>
                 <CardTitle className="font-mono-num text-xl text-[#4C7050]">
                   {formatCurrency(data?.kpis?.todaySalesTotal ?? 0)}
                 </CardTitle>
@@ -319,14 +323,14 @@ export function InventoryClient() {
             <Card className="lg:col-span-7">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-sm">
-                  <AlertTriangle className="h-4 w-4 text-[#B8864E]" />
+                  <AlertTriangle className="h-4 w-4 text-[#925419]" />
                   Low-Stock Reorder Alerts
                 </CardTitle>
               </CardHeader>
               <CardContent className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#E5E4DF] text-[#6B6961]">
+                    <tr className="border-b border-[#E1E4E8] text-[#596270]">
                       <th className="py-2">SKU</th>
                       <th className="py-2">Location</th>
                       <th className="py-2 text-right">Available</th>
@@ -338,7 +342,7 @@ export function InventoryClient() {
                       <tr>
                         <td
                           colSpan={4}
-                          className="py-6 text-center text-[#96938A]"
+                          className="py-6 text-center text-[#687282]"
                         >
                           All SKUs are above reorder thresholds.
                         </td>
@@ -350,12 +354,12 @@ export function InventoryClient() {
                             <div className="font-mono-num font-semibold">
                               {a.sku}
                             </div>
-                            <div className="text-[11px] text-[#6B6961]">
+                            <div className="text-[11px] text-[#596270]">
                               {a.product_name}
                             </div>
                           </td>
                           <td className="py-2.5">{a.location_name}</td>
-                          <td className="py-2.5 text-right font-mono-num font-semibold text-[#B85738]">
+                          <td className="py-2.5 text-right font-mono-num font-semibold text-[#993B08]">
                             {a.available_qty} / {a.reorder_point}
                           </td>
                           <td className="py-2.5 text-right">
@@ -383,14 +387,14 @@ export function InventoryClient() {
                 {movements.slice(0, 8).map((m: any) => (
                   <div
                     key={m.id}
-                    className="flex items-center justify-between rounded-xl border border-[#F0EFEA] bg-[#FAF9F5] px-3 py-2 text-xs"
+                    className="flex items-center justify-between rounded-xl border border-[#F0EFEA] bg-[#FFFFFF] px-3 py-2 text-xs"
                   >
                     <div>
-                      <p className="font-mono-num font-semibold text-[#1A1915]">
+                      <p className="font-mono-num font-semibold text-[#19212D]">
                         {m.variant?.sku} ·{" "}
-                        <span className="text-[#D97757]">{m.type}</span>
+                        <span className="text-[#B54708]">{m.type}</span>
                       </p>
-                      <p className="text-[11px] text-[#6B6961]">
+                      <p className="text-[11px] text-[#596270]">
                         {m.location?.name} • {m.reason || m.reference_type}
                       </p>
                     </div>
@@ -418,7 +422,7 @@ export function InventoryClient() {
         <Card>
           <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="relative w-full sm:w-72">
-              <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#96938A]" />
+              <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#687282]" />
               <Input
                 value={catalogSearch}
                 onChange={(e) => setCatalogSearch(e.target.value)}
@@ -434,7 +438,7 @@ export function InventoryClient() {
           <CardContent className="overflow-x-auto p-0">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-y border-[#E5E4DF] bg-[#FAF9F5] text-[#6B6961]">
+                <tr className="border-y border-[#E1E4E8] bg-[#FFFFFF] text-[#596270]">
                   <th className="px-4 py-3">SKU</th>
                   <th className="px-4 py-3">Product &amp; Variant</th>
                   <th className="px-4 py-3 text-right">Cost</th>
@@ -452,7 +456,7 @@ export function InventoryClient() {
                     </td>
                     <td className="px-4 py-3">
                       <div className="font-medium">{v.product?.name}</div>
-                      <div className="text-[11px] text-[#6B6961]">{v.name}</div>
+                      <div className="text-[11px] text-[#596270]">{v.name}</div>
                     </td>
                     <td className="px-4 py-3 text-right font-mono-num">
                       {formatCurrency(Number(v.cost_price))}
@@ -465,11 +469,11 @@ export function InventoryClient() {
                         {v.levels.map((l: any) => (
                           <span
                             key={l.id}
-                            className="rounded-md border border-[#E5E4DF] bg-[#FAF9F5] px-2 py-1 text-[11px]"
+                            className="rounded-md border border-[#E1E4E8] bg-[#FFFFFF] px-2 py-1 text-[11px]"
                           >
                             <strong>{l.location_code}:</strong> {l.physical_qty}{" "}
                             / {l.reserved_qty} /{" "}
-                            <strong className="text-[#D97757]">
+                            <strong className="text-[#B54708]">
                               {l.available_qty}
                             </strong>
                           </span>
@@ -499,7 +503,7 @@ export function InventoryClient() {
                 <div>
                   <span className="font-mono-num font-bold">{po.po_number}</span>
                   <Badge className="ml-2">{po.status}</Badge>
-                  <p className="mt-0.5 text-xs text-[#6B6961]">
+                  <p className="mt-0.5 text-xs text-[#596270]">
                     {po.supplier?.name} → {po.location?.name}
                   </p>
                 </div>
@@ -556,9 +560,9 @@ export function InventoryClient() {
                     {so.order_number}
                   </span>
                   <Badge className="ml-2">{so.status}</Badge>
-                  <p className="mt-0.5 text-xs text-[#6B6961]">
+                  <p className="mt-0.5 text-xs text-[#596270]">
                     Customer: {so.customer_name} · {so.location?.name} · Total:{" "}
-                    <strong className="text-[#1A1915]">
+                    <strong className="text-[#19212D]">
                       {formatCurrency(Number(so.total_amount))}
                     </strong>
                   </p>
@@ -603,7 +607,7 @@ export function InventoryClient() {
         <Card>
           <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="relative w-full sm:w-64">
-              <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#96938A]" />
+              <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#687282]" />
               <Input
                 value={ledgerSearch}
                 onChange={(e) => setLedgerSearch(e.target.value)}
@@ -629,7 +633,7 @@ export function InventoryClient() {
           <CardContent className="overflow-x-auto p-0">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-y border-[#E5E4DF] bg-[#FAF9F5] text-[#6B6961]">
+                <tr className="border-y border-[#E1E4E8] bg-[#FFFFFF] text-[#596270]">
                   <th className="px-4 py-3">Timestamp</th>
                   <th className="px-4 py-3">SKU</th>
                   <th className="px-4 py-3">Location</th>
@@ -641,7 +645,7 @@ export function InventoryClient() {
               <tbody className="divide-y divide-[#F0EFEA]">
                 {filteredMovements.map((m: any) => (
                   <tr key={m.id}>
-                    <td className="px-4 py-2.5 font-mono-num text-[11px] text-[#6B6961]">
+                    <td className="px-4 py-2.5 font-mono-num text-[11px] text-[#596270]">
                       {new Date(m.created_at).toLocaleString()}
                     </td>
                     <td className="px-4 py-2.5 font-mono-num font-semibold">
@@ -662,7 +666,7 @@ export function InventoryClient() {
                         ? `+${m.quantity_delta}`
                         : m.quantity_delta}
                     </td>
-                    <td className="px-4 py-2.5 text-[#6B6961]">
+                    <td className="px-4 py-2.5 text-[#596270]">
                       {m.reason || m.reference_id}
                     </td>
                   </tr>
@@ -675,10 +679,10 @@ export function InventoryClient() {
 
       {/* Receive Goods Modal */}
       {receivePo && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1A1915]/25 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#19212D]/25 p-4">
           <form
             onSubmit={handleReceiveSubmit}
-            className="w-full max-w-md space-y-4 rounded-2xl border border-[#E5E4DF] bg-white p-6 shadow-xl"
+            className="w-full max-w-md space-y-4 rounded-2xl border border-[#E1E4E8] bg-white p-6 shadow-xl"
           >
             <h3 className="font-display text-base font-semibold">
               Receive Goods — {receivePo.po_number}
@@ -694,7 +698,7 @@ export function InventoryClient() {
                     <p className="font-mono-num font-semibold">
                       {it.variant?.sku}
                     </p>
-                    <p className="text-[#6B6961]">Remaining: {rem}</p>
+                    <p className="text-[#596270]">Remaining: {rem}</p>
                   </div>
                   <Input
                     type="number"
@@ -830,7 +834,7 @@ function TransfersPanel({ locations, variants, transfers, onDone }: any) {
             <select
               value={srcId}
               onChange={(e) => setSrcId(e.target.value)}
-              className="h-9 rounded-lg border border-[#E5E4DF] px-2"
+              className="h-9 rounded-lg border border-[#E1E4E8] px-2"
             >
               {locations.map((l: any) => (
                 <option key={l.id} value={l.id}>
@@ -841,7 +845,7 @@ function TransfersPanel({ locations, variants, transfers, onDone }: any) {
             <select
               value={dstId}
               onChange={(e) => setDstId(e.target.value)}
-              className="h-9 rounded-lg border border-[#E5E4DF] px-2"
+              className="h-9 rounded-lg border border-[#E1E4E8] px-2"
             >
               {locations.map((l: any) => (
                 <option key={l.id} value={l.id}>
@@ -854,7 +858,7 @@ function TransfersPanel({ locations, variants, transfers, onDone }: any) {
             <select
               value={trVarId}
               onChange={(e) => setTrVarId(e.target.value)}
-              className="col-span-2 h-9 rounded-lg border border-[#E5E4DF] px-2"
+              className="col-span-2 h-9 rounded-lg border border-[#E1E4E8] px-2"
             >
               {variants.map((v: any) => (
                 <option key={v.id} value={v.id}>
@@ -873,7 +877,7 @@ function TransfersPanel({ locations, variants, transfers, onDone }: any) {
           <Button type="submit" size="sm">
             Execute Transfer
           </Button>
-          <div className="border-t border-[#F0EFEA] pt-2 text-[11px] text-[#6B6961]">
+          <div className="border-t border-[#F0EFEA] pt-2 text-[11px] text-[#596270]">
             Recent:{" "}
             {transfers.slice(0, 3).map((t: any) => t.transfer_number).join(", ") ||
               "None"}
@@ -890,7 +894,7 @@ function TransfersPanel({ locations, variants, transfers, onDone }: any) {
             <select
               value={adjLocId}
               onChange={(e) => setAdjLocId(e.target.value)}
-              className="h-9 rounded-lg border border-[#E5E4DF] px-2"
+              className="h-9 rounded-lg border border-[#E1E4E8] px-2"
             >
               {locations.map((l: any) => (
                 <option key={l.id} value={l.id}>
@@ -901,7 +905,7 @@ function TransfersPanel({ locations, variants, transfers, onDone }: any) {
             <select
               value={adjType}
               onChange={(e) => setAdjType(e.target.value as any)}
-              className="h-9 rounded-lg border border-[#E5E4DF] px-2"
+              className="h-9 rounded-lg border border-[#E1E4E8] px-2"
             >
               <option value="DAMAGE">DAMAGE</option>
               <option value="RETURN">RETURN</option>
@@ -912,7 +916,7 @@ function TransfersPanel({ locations, variants, transfers, onDone }: any) {
             <select
               value={adjVarId}
               onChange={(e) => setAdjVarId(e.target.value)}
-              className="col-span-2 h-9 rounded-lg border border-[#E5E4DF] px-2"
+              className="col-span-2 h-9 rounded-lg border border-[#E1E4E8] px-2"
             >
               {variants.map((v: any) => (
                 <option key={v.id} value={v.id}>
@@ -971,10 +975,10 @@ function NewProductModal({ categories, onClose, onDone }: any) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1A1915]/25 p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#19212D]/25 p-4">
       <form
         onSubmit={submit}
-        className="w-full max-w-md space-y-3 rounded-2xl border border-[#E5E4DF] bg-white p-6 text-xs shadow-xl"
+        className="w-full max-w-md space-y-3 rounded-2xl border border-[#E1E4E8] bg-white p-6 text-xs shadow-xl"
       >
         <h3 className="font-display text-base font-semibold">
           New Product &amp; Variant
@@ -1016,7 +1020,7 @@ function NewProductModal({ categories, onClose, onDone }: any) {
         <select
           value={catId}
           onChange={(e) => setCatId(e.target.value)}
-          className="h-9 w-full rounded-lg border border-[#E5E4DF] px-2"
+          className="h-9 w-full rounded-lg border border-[#E1E4E8] px-2"
         >
           {categories.map((c: any) => (
             <option key={c.id} value={c.id}>
@@ -1061,10 +1065,10 @@ function NewPoModal({ suppliers, locations, variants, onClose, onDone }: any) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1A1915]/25 p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#19212D]/25 p-4">
       <form
         onSubmit={submit}
-        className="w-full max-w-md space-y-3 rounded-2xl border border-[#E5E4DF] bg-white p-6 text-xs shadow-xl"
+        className="w-full max-w-md space-y-3 rounded-2xl border border-[#E1E4E8] bg-white p-6 text-xs shadow-xl"
       >
         <h3 className="font-display text-base font-semibold">
           Create Purchase Order
@@ -1072,7 +1076,7 @@ function NewPoModal({ suppliers, locations, variants, onClose, onDone }: any) {
         <select
           value={supId}
           onChange={(e) => setSupId(e.target.value)}
-          className="h-9 w-full rounded-lg border border-[#E5E4DF] px-2"
+          className="h-9 w-full rounded-lg border border-[#E1E4E8] px-2"
         >
           {suppliers.map((s: any) => (
             <option key={s.id} value={s.id}>
@@ -1083,7 +1087,7 @@ function NewPoModal({ suppliers, locations, variants, onClose, onDone }: any) {
         <select
           value={locId}
           onChange={(e) => setLocId(e.target.value)}
-          className="h-9 w-full rounded-lg border border-[#E5E4DF] px-2"
+          className="h-9 w-full rounded-lg border border-[#E1E4E8] px-2"
         >
           {locations.map((l: any) => (
             <option key={l.id} value={l.id}>
@@ -1094,7 +1098,7 @@ function NewPoModal({ suppliers, locations, variants, onClose, onDone }: any) {
         <select
           value={varId}
           onChange={(e) => setVarId(e.target.value)}
-          className="h-9 w-full rounded-lg border border-[#E5E4DF] px-2"
+          className="h-9 w-full rounded-lg border border-[#E1E4E8] px-2"
         >
           {variants.map((v: any) => (
             <option key={v.id} value={v.id}>
@@ -1151,10 +1155,10 @@ function NewSoModal({ locations, variants, onClose, onDone }: any) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1A1915]/25 p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#19212D]/25 p-4">
       <form
         onSubmit={submit}
-        className="w-full max-w-md space-y-3 rounded-2xl border border-[#E5E4DF] bg-white p-6 text-xs shadow-xl"
+        className="w-full max-w-md space-y-3 rounded-2xl border border-[#E1E4E8] bg-white p-6 text-xs shadow-xl"
       >
         <h3 className="font-display text-base font-semibold">New Sales Order</h3>
         <Input
@@ -1166,7 +1170,7 @@ function NewSoModal({ locations, variants, onClose, onDone }: any) {
         <select
           value={locId}
           onChange={(e) => setLocId(e.target.value)}
-          className="h-9 w-full rounded-lg border border-[#E5E4DF] px-2"
+          className="h-9 w-full rounded-lg border border-[#E1E4E8] px-2"
         >
           {locations.map((l: any) => (
             <option key={l.id} value={l.id}>
@@ -1177,7 +1181,7 @@ function NewSoModal({ locations, variants, onClose, onDone }: any) {
         <select
           value={varId}
           onChange={(e) => setVarId(e.target.value)}
-          className="h-9 w-full rounded-lg border border-[#E5E4DF] px-2"
+          className="h-9 w-full rounded-lg border border-[#E1E4E8] px-2"
         >
           {variants.map((v: any) => (
             <option key={v.id} value={v.id}>

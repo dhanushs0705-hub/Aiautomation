@@ -99,8 +99,8 @@ export function InvoiceDropzone({ onProcessed }: InvoiceDropzoneProps) {
         className={cn(
           "group relative flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-12 text-center transition-all",
           dragging
-            ? "border-[#D97757] bg-[#FBF0EC]/60 scale-[1.005]"
-            : "border-[#D4D2C9] bg-white hover:border-[#D97757]/60 hover:bg-[#FAF9F5]",
+            ? "border-[#B54708] bg-[#FFF1E7]/60 scale-[1.005]"
+            : "border-[#C9CED6] bg-white hover:border-[#B54708]/60 hover:bg-[#FFFFFF]",
           uploading && "pointer-events-none opacity-80"
         )}
       >
@@ -116,7 +116,7 @@ export function InvoiceDropzone({ onProcessed }: InvoiceDropzoneProps) {
           }}
         />
 
-        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-[#E5E4DF] bg-[#FAF9F5] text-[#D97757] shadow-2xs transition-transform group-hover:scale-105">
+        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-[#E1E4E8] bg-[#FFFFFF] text-[#B54708] shadow-2xs transition-transform group-hover:scale-105">
           {uploading ? (
             <Loader2 className="h-6 w-6 animate-spin" />
           ) : (
@@ -124,12 +124,12 @@ export function InvoiceDropzone({ onProcessed }: InvoiceDropzoneProps) {
           )}
         </div>
 
-        <h3 className="font-display text-base font-semibold text-[#1A1915]">
+        <h3 className="font-display text-base font-semibold text-[#19212D]">
           {uploading
             ? `Normalizing & summarizing "${activeFileName}"...`
             : "Drop a WhatsApp receipt, screenshot, or invoice"}
         </h3>
-        <p className="mt-1.5 max-w-md text-xs leading-relaxed text-[#6B6961]">
+        <p className="mt-1.5 max-w-md text-xs leading-relaxed text-[#596270]">
           {uploading
             ? "Computing MD5 hash, extracting structured line items with Vision AI, and archiving as a standardized A4 PDF."
             : "Drag & drop or click to browse. Every upload is deduplicated, converted to archival PDF, and indexed for instant AI search."}
@@ -137,7 +137,7 @@ export function InvoiceDropzone({ onProcessed }: InvoiceDropzoneProps) {
 
         <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
           <Badge variant="neutral">
-            <ImageIcon className="h-3 w-3 text-[#D97757]" />
+            <ImageIcon className="h-3 w-3 text-[#B54708]" />
             JPG / PNG / WebP
           </Badge>
           <Badge variant="neutral">
@@ -159,18 +159,18 @@ export function InvoiceDropzone({ onProcessed }: InvoiceDropzoneProps) {
       {duplicateInvoice && (
         <div className="flex flex-col justify-between gap-3 rounded-xl border border-[#E7D6BF] bg-[#F8F2EA] p-4 sm:flex-row sm:items-center animate-folio-in">
           <div className="flex items-start gap-3">
-            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#B8864E]" />
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#925419]" />
             <div>
-              <p className="text-sm font-semibold text-[#1A1915]">
+              <p className="text-sm font-semibold text-[#19212D]">
                 Duplicate invoice detected
               </p>
-              <p className="mt-0.5 text-xs text-[#6B6961]">
+              <p className="mt-0.5 text-xs text-[#596270]">
                 An identical file (MD5:{" "}
                 <span className="font-mono-num">
                   {duplicateInvoice.md5_hash.slice(0, 10)}...
                 </span>
                 ) is already archived as{" "}
-                <strong className="text-[#1A1915]">
+                <strong className="text-[#19212D]">
                   {duplicateInvoice.vendor_name}
                 </strong>{" "}
                 ({formatCurrency(Number(duplicateInvoice.total_amount), duplicateInvoice.currency)}).

@@ -164,26 +164,26 @@ export function InvoiceSplitReview({
       {/* Left Pane: AI Structured Summary & Editable Fields */}
       <form
         onSubmit={handleSave}
-        className="flex flex-col space-y-5 rounded-2xl border border-[#E5E4DF] bg-white p-6 shadow-2xs lg:col-span-6"
+        className="flex flex-col space-y-5 rounded-2xl border border-[#E1E4E8] bg-white p-6 shadow-2xs lg:col-span-6"
       >
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E5E4DF] pb-4">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E1E4E8] pb-4">
           <div className="space-y-1">
             {showBackToVault && (
               <Link
                 href="/vault"
-                className="mb-1 inline-flex items-center gap-1 text-xs font-medium text-[#6B6961] hover:text-[#1A1915]"
+                className="mb-1 inline-flex items-center gap-1 text-xs font-medium text-[#596270] hover:text-[#19212D]"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 Back to Vault
               </Link>
             )}
             <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-[#D97757]" />
-              <h2 className="font-display text-lg font-semibold text-[#1A1915]">
+              <Sparkles className="h-4 w-4 text-[#B54708]" />
+              <h2 className="font-display text-lg font-semibold text-[#19212D]">
                 Extracted Invoice Details
               </h2>
             </div>
-            <p className="text-xs text-[#6B6961]">
+            <p className="text-xs text-[#596270]">
               Review or refine any AI-extracted field. Changes immediately
               update search &amp; spend analytics.
             </p>
@@ -214,7 +214,7 @@ export function InvoiceSplitReview({
         <div
           className={`flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-xs ${
             transactionType === "sold"
-              ? "border-[#F0D1C5] bg-[#FBF0EC]/60 text-[#8F3E24]"
+              ? "border-[#F0D1C5] bg-[#FFF1E7]/60 text-[#8F3E24]"
               : "border-[#CFDCE6] bg-[#EEF3F7]/70 text-[#2F4A63]"
           }`}
         >
@@ -397,7 +397,7 @@ export function InvoiceSplitReview({
           </div>
           <div className="max-h-56 space-y-2 overflow-y-auto pr-1">
             {lineItems.length === 0 ? (
-              <p className="rounded-lg border border-dashed border-[#E5E4DF] py-4 text-center text-xs text-[#96938A]">
+              <p className="rounded-lg border border-dashed border-[#E1E4E8] py-4 text-center text-xs text-[#687282]">
                 No individual line items extracted. Click &ldquo;Add Item&rdquo;
                 to add manually.
               </p>
@@ -405,7 +405,7 @@ export function InvoiceSplitReview({
               lineItems.map((item, idx) => (
                 <div
                   key={idx}
-                  className="grid grid-cols-12 items-center gap-2 rounded-lg border border-[#E5E4DF] bg-[#FAF9F5] p-2"
+                  className="grid grid-cols-12 items-center gap-2 rounded-lg border border-[#E1E4E8] bg-[#FFFFFF] p-2"
                 >
                   <Input
                     value={item.description}
@@ -446,7 +446,7 @@ export function InvoiceSplitReview({
                   <button
                     type="button"
                     onClick={() => removeLineItem(idx)}
-                    className="col-span-1 flex h-8 items-center justify-center rounded-md text-[#96938A] hover:bg-[#F9EFEF] hover:text-[#B54545] cursor-pointer"
+                    className="col-span-1 flex h-8 items-center justify-center rounded-md text-[#687282] hover:bg-[#F9EFEF] hover:text-[#B54545] cursor-pointer"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -457,14 +457,14 @@ export function InvoiceSplitReview({
         </div>
 
         {/* Footer Actions */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E4DF] pt-4">
-          <div className="text-[11px] text-[#7A776E]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E1E4E8] pt-4">
+          <div className="text-[11px] text-[#687282]">
             PDF Size:{" "}
-            <span className="font-mono-num font-medium text-[#1A1915]">
+            <span className="font-mono-num font-medium text-[#19212D]">
               {formatBytes(invoice.file_size_bytes)}
             </span>{" "}
             • Source:{" "}
-            <span className="font-medium text-[#1A1915]">
+            <span className="font-medium text-[#19212D]">
               {invoice.source === "whatsapp" ? "WhatsApp" : "Web Upload"}
             </span>
           </div>
@@ -480,13 +480,13 @@ export function InvoiceSplitReview({
       </form>
 
       {/* Right Pane: Rendered Archival PDF Artifact Preview */}
-      <div className="flex flex-col overflow-hidden rounded-2xl border border-[#E5E4DF] bg-white shadow-2xs lg:col-span-6">
-        <div className="flex items-center justify-between border-b border-[#E5E4DF] bg-[#FAF9F5] px-5 py-3.5">
+      <div className="flex flex-col overflow-hidden rounded-2xl border border-[#E1E4E8] bg-white shadow-2xs lg:col-span-6">
+        <div className="flex items-center justify-between border-b border-[#E1E4E8] bg-[#FFFFFF] px-5 py-3.5">
           <div>
-            <p className="text-xs font-semibold text-[#1A1915]">
+            <p className="text-xs font-semibold text-[#19212D]">
               Archival PDF Artifact
             </p>
-            <p className="text-[11px] text-[#6B6961]">
+            <p className="text-[11px] text-[#596270]">
               {invoice.original_filename} •{" "}
               {formatCurrency(
                 Number(totalAmount) || Number(invoice.total_amount),
@@ -509,12 +509,12 @@ export function InvoiceSplitReview({
             </Button>
           </div>
         </div>
-        <div className="min-h-[560px] flex-1 bg-[#EFECE5] p-3">
+        <div className="min-h-[560px] flex-1 bg-[#F1F3F6] p-3">
           <iframe
             key={invoice.id}
             src={`${pdfUrl}#toolbar=1&navpanes=0`}
             title="Archival Invoice PDF Preview"
-            className="h-full min-h-[540px] w-full rounded-xl border border-[#E5E4DF] bg-white"
+            className="h-full min-h-[540px] w-full rounded-xl border border-[#E1E4E8] bg-white"
           />
         </div>
       </div>

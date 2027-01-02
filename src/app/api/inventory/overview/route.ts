@@ -15,24 +15,24 @@ export async function GET() {
       supabase.from("inv_suppliers").select("*").eq("user_id", context.userId).order("name"),
       supabase
         .from("inv_variants")
-        .select("*, product:inv_products(id, name, brand, category_id)")
+        .select("*, product:inv_products!inv_variants_product_id_fkey(id, name, brand, category_id)")
         .eq("user_id", context.userId)
         .order("sku"),
       supabase.from("inv_levels").select("*").eq("user_id", context.userId),
       supabase
         .from("inv_movements")
-        .select("*, variant:inv_variants(sku, name), location:inv_locations(name, code)")
+        .select("*, variant:inv_variants!inv_movements_variant_id_fkey(sku, name), location:inv_locations!inv_movements_location_id_fkey(name, code)")
         .eq("user_id", context.userId)
         .order("created_at", { ascending: false })
         .limit(200),
       supabase
         .from("inv_purchase_orders")
-        .select("*, supplier:inv_suppliers(name), location:inv_locations(name, code), items:inv_purchase_order_items(*, variant:inv_variants(sku, name))")
+        .select("*, supplier:inv_suppliers!inv_purchase_orders_supplier_id_fkey(name), location:inv_locations!inv_purchase_orders_location_id_fkey(name, code), items:inv_purchase_order_items(*, variant:inv_variants(sku, name))")
         .eq("user_id", context.userId)
         .order("created_at", { ascending: false }),
       supabase
         .from("inv_sales_orders")
-        .select("*, location:inv_locations(name, code), items:inv_sales_order_items(*, variant:inv_variants(sku, name))")
+        .select("*, location:inv_locations!inv_sales_orders_location_id_fkey(name, code), items:inv_sales_order_items(*, variant:inv_variants(sku, name))")
         .eq("user_id", context.userId)
         .order("created_at", { ascending: false }),
       supabase
@@ -48,6 +48,8 @@ export async function GET() {
       { status: 200 }
     );
   }
+
+  if ([locRes,catRes,supRes,varRes,lvlRes,movRes,poRes,soRes,trRes].some(result => result.error)) return NextResponse.json({error:"Inventory is temporarily unavailable. Please try again."},{status:503});
 
   const locations = locRes.data ?? [];
   const variants = varRes.data ?? [];

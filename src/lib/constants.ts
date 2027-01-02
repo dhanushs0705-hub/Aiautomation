@@ -77,7 +77,7 @@ export interface PlanDefinition {
 export const PLAN_TIERS: Record<PlanTier, PlanDefinition> = {
   lite: {
     id: "lite",
-    name: "Folio Lite",
+    name: "Negociu Lite",
     tagline: "Essential receipt archival for personal use",
     priceLabel: "Free",
     storageLabel: "500 MB",
@@ -92,7 +92,7 @@ export const PLAN_TIERS: Record<PlanTier, PlanDefinition> = {
   },
   pro: {
     id: "pro",
-    name: "Folio Pro",
+    name: "Negociu Pro",
     tagline: "Built for freelancers & active expense tracking",
     priceLabel: "₹499 / mo",
     storageLabel: "5 GB",
@@ -109,7 +109,7 @@ export const PLAN_TIERS: Record<PlanTier, PlanDefinition> = {
   },
   max: {
     id: "max",
-    name: "Folio Max",
+    name: "Negociu Max",
     tagline: "High-volume archival & unlimited insights",
     priceLabel: "₹1,499 / mo",
     storageLabel: "25 GB",

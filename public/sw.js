@@ -1,16 +1,9 @@
-const CACHE_NAME = "folio-shell-v1";
-
-self.addEventListener("install", (event) => {
-  self.skipWaiting();
-});
-
-self.addEventListener("activate", (event) => {
-  event.waitUntil(self.clients.claim());
-});
-
-self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
-  event.respondWith(
-    fetch(event.request).catch(() => caches.match(event.request))
-  );
+// Never cache or serve an old authenticated page or API response on a shared device.
+self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", event => {
+  event.waitUntil((async () => {
+    // Clear legacy application-owned cache, not unrelated origin caches.
+    await caches.delete("folio-shell-v1");
+    await self.clients.claim();
+  })());
 });

@@ -114,17 +114,17 @@ export function OnboardingForm({ email, defaultFullName }: OnboardingFormProps) 
   return (
     <form
       onSubmit={handleSubmit}
-      className="w-full max-w-md space-y-5 rounded-2xl border border-[#E5E4DF] bg-white p-8 shadow-[0_8px_32px_rgba(26,25,21,0.05)] animate-folio-in"
+      className="w-full max-w-md space-y-5 rounded-2xl border border-[#E1E4E8] bg-white p-8 shadow-[0_8px_32px_rgba(26,25,21,0.05)] animate-folio-in"
     >
       <div className="space-y-1.5">
         <div className="inline-flex items-center gap-1.5 rounded-full border border-[#CEE0CF] bg-[#EFF5EF] px-2.5 py-0.5 text-[11px] font-medium text-[#3F6343]">
           <UserCheck className="h-3 w-3" />
           Verified via Google: {email}
         </div>
-        <h1 className="pt-1 font-display text-2xl font-semibold tracking-tight text-[#1A1915]">
+        <h1 className="pt-1 font-display text-2xl font-semibold tracking-tight text-[#19212D]">
           Complete your workspace setup
         </h1>
-        <p className="text-xs leading-relaxed text-[#6B6961]">
+        <p className="text-xs leading-relaxed text-[#596270]">
           Choose a unique username and password to link direct login credentials
           to your verified Google identity.
         </p>
@@ -153,7 +153,7 @@ export function OnboardingForm({ email, defaultFullName }: OnboardingFormProps) 
           />
           <div className="absolute right-2.5 top-2.5">
             {availability === "checking" && (
-              <Loader2 className="h-4 w-4 animate-spin text-[#96938A]" />
+              <Loader2 className="h-4 w-4 animate-spin text-[#687282]" />
             )}
             {availability === "available" && (
               <CheckCircle2 className="h-4 w-4 text-[#4C7050]" />
@@ -203,7 +203,7 @@ export function OnboardingForm({ email, defaultFullName }: OnboardingFormProps) 
 
       <div className="space-y-1.5">
         <Label htmlFor="ob-wa">
-          WhatsApp Number <span className="text-[#96938A]">(optional)</span>
+          WhatsApp Number <span className="text-[#687282]">(optional)</span>
         </Label>
         <Input
           id="ob-wa"
@@ -212,7 +212,7 @@ export function OnboardingForm({ email, defaultFullName }: OnboardingFormProps) 
           placeholder="+919876543210"
           className="font-mono-num"
         />
-        <p className="text-[11px] text-[#7A776E]">
+        <p className="text-[11px] text-[#687282]">
           Lets you forward receipts directly from WhatsApp into your vault.
         </p>
       </div>

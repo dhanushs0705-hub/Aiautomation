@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Folio — AI Invoice & Receipt Workspace",
-    short_name: "Folio",
+    name: "Negociu — Billing, stock and accounts",
+    short_name: "Negociu",
     description:
       "AI-powered workspace for summarizing, PDF-archiving, and searching WhatsApp and uploaded invoices.",
     start_url: "/upload",

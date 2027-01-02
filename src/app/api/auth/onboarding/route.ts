@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { onboardingSchema } from "@/lib/validation";
+import { hasVerifiedGoogleIdentity } from "@/lib/auth-policy";
 import { normalizePhoneNumber } from "@/lib/utils";
 
 export async function POST(request: NextRequest) {
@@ -34,12 +35,19 @@ export async function POST(request: NextRequest) {
     const admin = createAdminSupabaseClient();
 
     // Check current profile & suspension status
-    const { data: currentProfile } = await admin
+    const { data: currentProfile, error: profileLookupError } = await admin
       .from("profiles")
-      .select("id, is_allowed")
+      .select("id, is_allowed, onboarding_completed, username")
       .eq("id", user.id)
       .maybeSingle();
 
+    if (profileLookupError) return NextResponse.json({ error: "Profile unavailable." }, { status: 503 });
+    if (currentProfile?.onboarding_completed && currentProfile.username) {
+      return NextResponse.json({ error: "Onboarding is already complete." }, { status: 409 });
+    }
+    if (!hasVerifiedGoogleIdentity(user)) {
+      return NextResponse.json({ error: "First sign in with a verified Google account." }, { status: 403 });
+    }
     if (currentProfile && currentProfile.is_allowed === false) {
       return NextResponse.json(
         { error: "Your account has been suspended." },
@@ -83,21 +91,17 @@ export async function POST(request: NextRequest) {
     const userEmail = rawEmail || `phone-${user.id}@phone.folio.local`;
 
     // Link email/password credential to the SAME unified Supabase Auth user.id
-    const { error: pwError } = await admin.auth.admin.updateUserById(user.id, {
-      password,
-      email_confirm: true,
-      ...(!rawEmail ? { email: userEmail } : {}),
-    });
+    const { error: pwError } = await supabase.auth.updateUser({ password });
 
     if (pwError) {
       return NextResponse.json(
-        { error: `Failed to link password: ${pwError.message}` },
+        { error: "Unable to set password. Please sign in again." },
         { status: 500 }
       );
     }
 
     const ownerEmail = (process.env.OWNER_EMAIL ?? "").toLowerCase().trim();
-    const promoteOwner = Boolean(ownerEmail && rawEmail && rawEmail === ownerEmail);
+    const promoteOwner = Boolean(ownerEmail && rawEmail === ownerEmail && hasVerifiedGoogleIdentity(user));
 
     const profilePayload: Record<string, unknown> = {
       id: user.id,

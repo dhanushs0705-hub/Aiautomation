@@ -266,14 +266,14 @@ export function AdminDashboardClient({
       {/* Header */}
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#F0D1C5] bg-[#FBF0EC] px-2.5 py-0.5 text-[11px] font-semibold text-[#B85738]">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#F0D1C5] bg-[#FFF1E7] px-2.5 py-0.5 text-[11px] font-semibold text-[#993B08]">
             <ShieldCheck className="h-3.5 w-3.5" />
             Owner Governance Portal
           </div>
-          <h1 className="mt-2 font-display text-2xl font-semibold tracking-tight text-[#1A1915]">
+          <h1 className="mt-2 font-display text-2xl font-semibold tracking-tight text-[#19212D]">
             Platform Telemetry, Users &amp; Credits
           </h1>
-          <p className="mt-1 text-xs text-[#6B6961]">
+          <p className="mt-1 text-xs text-[#596270]">
             Monitor active users, remaining AI credits, storage consumption, and
             manage access in real time.
           </p>
@@ -298,14 +298,14 @@ export function AdminDashboardClient({
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between">
               <CardDescription>Total Users</CardDescription>
-              <Users className="h-4 w-4 text-[#D97757]" />
+              <Users className="h-4 w-4 text-[#B54708]" />
             </div>
             <CardTitle className="font-mono-num text-2xl">
               {telemetry.total_users}
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-[11px] text-[#7A776E]">
+            <p className="text-[11px] text-[#687282]">
               Registered Google accounts
             </p>
           </CardContent>
@@ -323,7 +323,7 @@ export function AdminDashboardClient({
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-[11px] text-[#7A776E]">
+            <p className="text-[11px] text-[#687282]">
               {telemetry.active_users_7d} active in last 7 days
             </p>
           </CardContent>
@@ -340,7 +340,7 @@ export function AdminDashboardClient({
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-[11px] text-[#7A776E]">Archival PDFs stored</p>
+            <p className="text-[11px] text-[#687282]">Archival PDFs stored</p>
           </CardContent>
         </Card>
 
@@ -348,14 +348,14 @@ export function AdminDashboardClient({
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between">
               <CardDescription>Platform Storage</CardDescription>
-              <HardDrive className="h-4 w-4 text-[#B8864E]" />
+              <HardDrive className="h-4 w-4 text-[#925419]" />
             </div>
             <CardTitle className="font-mono-num text-2xl">
               {formatBytes(telemetry.total_storage_bytes)}
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-[11px] text-[#7A776E]">Supabase private bucket</p>
+            <p className="text-[11px] text-[#687282]">Supabase private bucket</p>
           </CardContent>
         </Card>
 
@@ -370,7 +370,7 @@ export function AdminDashboardClient({
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-[11px] text-[#7A776E]">
+            <p className="text-[11px] text-[#687282]">
               {telemetry.total_ai_calls} total API calls
             </p>
           </CardContent>
@@ -419,7 +419,7 @@ export function AdminDashboardClient({
                   </SelectContent>
                 </Select>
                 <div className="relative w-full sm:w-64">
-                  <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#96938A]" />
+                  <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#687282]" />
                   <Input
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
@@ -433,7 +433,7 @@ export function AdminDashboardClient({
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-left text-xs">
                   <thead>
-                    <tr className="border-y border-[#E5E4DF] bg-[#FAF9F5] text-[11px] font-semibold uppercase tracking-wider text-[#6B6961]">
+                    <tr className="border-y border-[#E1E4E8] bg-[#FFFFFF] text-[11px] font-semibold uppercase tracking-wider text-[#596270]">
                       <th className="px-4 py-3">User &amp; Status</th>
                       <th className="px-4 py-3">Plan</th>
                       <th className="px-4 py-3">Credits Left</th>
@@ -468,12 +468,12 @@ export function AdminDashboardClient({
                       const isSelf = u.id === currentOwnerId;
 
                       return (
-                        <tr key={u.id} className="hover:bg-[#FAF9F5]/70">
+                        <tr key={u.id} className="hover:bg-[#FFFFFF]/70">
                           <td className="px-4 py-3.5">
                             <div className="flex items-center gap-2">
                               <span
                                 className={`h-2 w-2 rounded-full ${
-                                  u.is_online ? "bg-[#4C7050]" : "bg-[#D4D2C9]"
+                                  u.is_online ? "bg-[#4C7050]" : "bg-[#C9CED6]"
                                 }`}
                                 title={
                                   u.is_online
@@ -481,7 +481,7 @@ export function AdminDashboardClient({
                                     : `Last active ${formatDateTime(u.last_active_at)}`
                                 }
                               />
-                              <span className="font-semibold text-[#1A1915]">
+                              <span className="font-semibold text-[#19212D]">
                                 {u.full_name || u.username || "Pending Setup"}
                               </span>
                               {u.role === "owner" && (
@@ -491,10 +491,10 @@ export function AdminDashboardClient({
                                 <Badge variant="success">Active</Badge>
                               )}
                             </div>
-                            <p className="mt-0.5 text-[11px] text-[#6B6961]">
+                            <p className="mt-0.5 text-[11px] text-[#596270]">
                               {u.email}
                             </p>
-                            <p className="font-mono-num text-[10px] text-[#8C8A83]">
+                            <p className="font-mono-num text-[10px] text-[#596270]">
                               {u.username ? `@${u.username} · ` : ""}Joined{" "}
                               {formatShortDate(u.created_at)}
                             </p>
@@ -524,21 +524,21 @@ export function AdminDashboardClient({
 
                           <td className="min-w-[165px] px-4 py-3.5">
                             {u.role === "owner" ? (
-                              <span className="font-mono-num text-[11px] text-[#6B6961]">
+                              <span className="font-mono-num text-[11px] text-[#596270]">
                                 Unlimited
                               </span>
                             ) : (
                               <div>
                                 <div className="flex items-center justify-between text-[11px]">
-                                  <span className="font-mono-num inline-flex items-center gap-1 font-semibold text-[#1A1915]">
-                                    <Coins className="h-3 w-3 text-[#B8864E]" />
+                                  <span className="font-mono-num inline-flex items-center gap-1 font-semibold text-[#19212D]">
+                                    <Coins className="h-3 w-3 text-[#925419]" />
                                     {u.credits_remaining.toLocaleString()} /{" "}
                                     {u.credits_limit.toLocaleString()}
                                   </span>
                                   <button
                                     type="button"
                                     onClick={() => void handleAddCredits(u, 50)}
-                                    className="inline-flex items-center gap-0.5 rounded bg-[#F4F3EE] px-1.5 py-0.5 text-[10px] font-medium text-[#57544D] hover:bg-[#EAE8E1] cursor-pointer"
+                                    className="inline-flex items-center gap-0.5 rounded bg-[#F7F8FA] px-1.5 py-0.5 text-[10px] font-medium text-[#495567] hover:bg-[#F1F3F6] cursor-pointer"
                                     title="Grant +50 credits"
                                   >
                                     <Plus className="h-2.5 w-2.5" />
@@ -548,7 +548,7 @@ export function AdminDashboardClient({
                                 <Progress
                                   value={creditsPct}
                                   className="mt-1.5 h-1.5"
-                                  indicatorClassName="bg-[#B8864E]"
+                                  indicatorClassName="bg-[#925419]"
                                 />
                               </div>
                             )}
@@ -556,10 +556,10 @@ export function AdminDashboardClient({
 
                           <td className="min-w-[160px] px-4 py-3.5">
                             <div className="flex items-center justify-between text-[11px]">
-                              <span className="font-mono-num font-medium text-[#1A1915]">
+                              <span className="font-mono-num font-medium text-[#19212D]">
                                 {formatBytes(u.storage_used_bytes)}
                               </span>
-                              <span className="font-mono-num text-[#8C8A83]">
+                              <span className="font-mono-num text-[#596270]">
                                 {storagePct}%
                               </span>
                             </div>
@@ -592,11 +592,11 @@ export function AdminDashboardClient({
                             </Select>
                           </td>
 
-                          <td className="whitespace-nowrap px-4 py-3.5 text-right font-mono-num text-[#57544D]">
-                            <div className="font-semibold text-[#1A1915]">
+                          <td className="whitespace-nowrap px-4 py-3.5 text-right font-mono-num text-[#495567]">
+                            <div className="font-semibold text-[#19212D]">
                               {u.invoice_count} invoices
                             </div>
-                            <div className="text-[10px] text-[#8C8A83]">
+                            <div className="text-[10px] text-[#596270]">
                               {u.ai_calls_count} calls ·{" "}
                               {u.ai_tokens_used.toLocaleString()} tok
                             </div>
@@ -622,7 +622,7 @@ export function AdminDashboardClient({
 
                           <td className="whitespace-nowrap px-4 py-3.5 text-right">
                             {u.role === "owner" ? (
-                              <span className="text-[11px] text-[#96938A]">—</span>
+                              <span className="text-[11px] text-[#687282]">—</span>
                             ) : (
                               <div className="inline-flex items-center gap-1">
                                 <Button
@@ -642,7 +642,7 @@ export function AdminDashboardClient({
                                   size="icon-sm"
                                   onClick={() => void handleRemoveUser(u)}
                                   title="Permanently remove user & all their invoices"
-                                  className="h-7 w-7 text-[#96938A] hover:bg-[#F9EFEF] hover:text-[#B54545]"
+                                  className="h-7 w-7 text-[#687282] hover:bg-[#F9EFEF] hover:text-[#B54545]"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
                                 </Button>
@@ -670,7 +670,7 @@ export function AdminDashboardClient({
             </CardHeader>
             <CardContent>
               {auditLogs.length === 0 ? (
-                <p className="text-xs text-[#96938A]">
+                <p className="text-xs text-[#687282]">
                   No owner actions logged yet.
                 </p>
               ) : (
@@ -678,18 +678,18 @@ export function AdminDashboardClient({
                   {auditLogs.slice(0, 20).map((log) => (
                     <div
                       key={log.id}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#F0EFEA] bg-[#FAF9F5] px-3.5 py-2 text-xs"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#F0EFEA] bg-[#FFFFFF] px-3.5 py-2 text-xs"
                     >
                       <div className="flex items-center gap-2">
                         <Badge variant="neutral">{log.action}</Badge>
-                        <span className="font-medium text-[#1A1915]">
+                        <span className="font-medium text-[#19212D]">
                           {log.target_email || log.target_user_id}
                         </span>
-                        <span className="text-[#7A776E]">
+                        <span className="text-[#687282]">
                           by {log.actor_email || log.actor_id}
                         </span>
                       </div>
-                      <span className="font-mono-num text-[11px] text-[#8C8A83]">
+                      <span className="font-mono-num text-[11px] text-[#596270]">
                         {formatDateTime(log.created_at)}
                       </span>
                     </div>

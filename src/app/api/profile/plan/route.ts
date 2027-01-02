@@ -21,19 +21,22 @@ export async function PATCH(request: NextRequest) {
 
     const tier: PlanTier = parsed.data.plan_tier;
     const plan = PLAN_TIERS[tier];
+    // Billing is not integrated. Paid plans and credit replenishment must be
+    // assigned by the authorized platform admin, not by a client request.
+    if (tier !== "lite" || (context.profile.plan_selected && context.profile.plan_tier !== "lite")) {
+      return NextResponse.json({error:"Plan changes require administrator approval."},{status:403});
+    }
+    if (context.profile.plan_selected) return NextResponse.json({profile:context.profile,plan});
     const admin = createAdminSupabaseClient();
 
     const { data, error } = await admin
       .from("profiles")
       .update({
-        plan_tier: tier,
         plan_selected: true,
-        storage_quota_bytes: plan.storageQuotaBytes,
-        credits_limit: plan.creditsLimit,
-        credits_remaining: plan.creditsLimit,
         last_active_at: new Date().toISOString(),
       })
       .eq("id", context.userId)
+      .eq("plan_selected", false)
       .select("*")
       .single();
 

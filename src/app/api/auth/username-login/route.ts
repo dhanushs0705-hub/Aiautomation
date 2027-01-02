@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
+import { checkAuthThrottle } from "@/lib/supabase/auth-throttle";
 import { usernameLoginSchema } from "@/lib/validation";
 
 export async function POST(request: NextRequest) {
@@ -17,6 +18,9 @@ export async function POST(request: NextRequest) {
 
     const identifier = parsed.data.username.trim().toLowerCase();
     const password = parsed.data.password;
+    const throttle = await checkAuthThrottle("login", identifier);
+    if (throttle === "limited") return NextResponse.json({error:"Too many attempts. Try again in 15 minutes."},{status:429,headers:{"Retry-After":"900"}});
+    if (throttle === "unavailable") return NextResponse.json({error:"Sign-in temporarily unavailable."},{status:503});
 
     const admin = createAdminSupabaseClient();
 
@@ -34,16 +38,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (!profile.is_allowed) {
-      return NextResponse.json(
-        {
-          error: "Your account has been suspended by the workspace administrator.",
-          code: "ACCOUNT_SUSPENDED",
-        },
-        { status: 403 }
-      );
-    }
-
     const supabase = await createServerSupabaseClient();
     const { error: signInError } = await supabase.auth.signInWithPassword({
       email: profile.email,
@@ -54,6 +48,17 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { error: "Invalid username or password." },
         { status: 401 }
+      );
+    }
+
+    if (!profile.is_allowed) {
+      await supabase.auth.signOut();
+      return NextResponse.json(
+        {
+          error: "Your account has been suspended by the workspace administrator.",
+          code: "ACCOUNT_SUSPENDED",
+        },
+        { status: 403 }
       );
     }
 

@@ -17,16 +17,16 @@ export default function AccountSuspendedPage() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-[#FAF9F5] px-4 py-12">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-[#FFFFFF] px-4 py-12">
       <div className="w-full max-w-md space-y-5 rounded-2xl border border-[#E8CECE] bg-white p-8 text-center shadow-sm">
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#F9EFEF] text-[#B54545]">
           <ShieldOff className="h-6 w-6" />
         </div>
         <div className="space-y-2">
-          <h1 className="font-display text-xl font-semibold text-[#1A1915]">
+          <h1 className="font-display text-xl font-semibold text-[#19212D]">
             Access Temporarily Suspended
           </h1>
-          <p className="text-xs leading-relaxed text-[#6B6961]">
+          <p className="text-xs leading-relaxed text-[#596270]">
             Your Folio account access has been paused by the workspace owner.
             Your archived invoices remain safely stored in PostgreSQL &amp;
             encrypted storage. Please reach out to your administrator to restore

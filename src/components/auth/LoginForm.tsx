@@ -8,6 +8,8 @@ import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { LanguageSelect, useLanguage } from "@/components/layout/LanguageProvider";
+import { safeNextPath } from "@/lib/auth-policy";
 import { Separator } from "@/components/ui/separator";
 import {
   Dialog,
@@ -19,9 +21,10 @@ import {
 
 export function LoginForm() {
   const router = useRouter();
+  const {t} = useLanguage();
   const searchParams = useSearchParams();
   const errorParam = searchParams.get("error");
-  const nextPath = searchParams.get("next") || "/upload";
+  const nextPath = safeNextPath(searchParams.get("next"));
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -39,6 +42,8 @@ export function LoginForm() {
   const [forgotIdentifier, setForgotIdentifier] = useState("");
   const [sendingReset, setSendingReset] = useState(false);
   const [resetSent, setResetSent] = useState(false);
+  const [recoveryOtp,setRecoveryOtp]=useState("");
+  const [verifyingRecovery,setVerifyingRecovery]=useState(false);
 
   async function handleGoogleSignIn() {
     if (
@@ -59,7 +64,6 @@ export function LoginForm() {
         options: {
           redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(nextPath)}`,
           queryParams: {
-            access_type: "offline",
             prompt: "select_account",
           },
         },
@@ -91,7 +95,7 @@ export function LoginForm() {
     setLoadingPhone(true);
     try {
       const supabase = createClient();
-      const { error } = await supabase.auth.signInWithOtp({ phone: formatted });
+      const { error } = await supabase.auth.signInWithOtp({ phone: formatted, options: { shouldCreateUser: false } });
       if (error) {
         toast.error(error.message);
         return;
@@ -153,7 +157,7 @@ export function LoginForm() {
   async function handleUsernameLogin(e: React.FormEvent) {
     e.preventDefault();
     if (!username.trim() || !password) {
-      toast.error("Enter both your username and password.");
+      toast.error(t("invalidCredentials"));
       return;
     }
 
@@ -175,10 +179,10 @@ export function LoginForm() {
         return;
       }
 
-      router.push(data.redirectTo || nextPath);
+      router.push(safeNextPath(data.redirectTo, nextPath));
       router.refresh();
     } catch {
-      toast.error("Network error while signing in.");
+      toast.error(t("loginError"));
     } finally {
       setLoadingLogin(false);
     }
@@ -203,7 +207,7 @@ export function LoginForm() {
         return;
       }
       setResetSent(true);
-      toast.success("Password reset email sent if the account exists.");
+      toast.success(t("resetSent"));
     } catch {
       toast.error("Network error while requesting password reset.");
     } finally {
@@ -211,33 +215,30 @@ export function LoginForm() {
     }
   }
 
+  async function verifyRecovery(e: React.FormEvent) {
+    e.preventDefault(); if(verifyingRecovery||!/^\d{6}$/.test(recoveryOtp)) return;
+    setVerifyingRecovery(true);
+    try{
+      const res=await fetch("/api/auth/verify-recovery",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({identifier:forgotIdentifier,otp:recoveryOtp})});
+      const data=await res.json();
+      if(!res.ok){toast.error(data.error||"Invalid or expired code.");return;}
+      setForgotOpen(false);setRecoveryOtp("");router.push("/reset-password");router.refresh();
+    }catch{toast.error("Unable to verify. Try again.");}finally{setVerifyingRecovery(false);}
+  }
+
   return (
-    <div className="w-full max-w-md space-y-6 rounded-2xl border border-[#E5E4DF] bg-white p-8 shadow-[0_8px_32px_rgba(26,25,21,0.05)] animate-folio-in">
+    <div className="w-full max-w-md space-y-6 rounded-2xl border border-[#E1E4E8] bg-white p-8 shadow-[0_8px_32px_rgba(26,25,21,0.05)] animate-folio-in">
+      <div className="flex justify-end"><LanguageSelect /></div>
       {/* Brand mark */}
       <div className="space-y-2 text-center">
-        <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-[#D97757] text-white shadow-sm">
-          <svg
-            width="22"
-            height="22"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-            <path d="M14 2v6h6" />
-            <path d="M8 13h8" />
-            <path d="M8 17h5" />
-          </svg>
+        <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-[#B54708] text-white shadow-sm">
+          <img src="/icon.svg" width={44} height={44} alt="Negociu" className="block" />
         </div>
-        <h1 className="font-display text-2xl font-semibold tracking-tight text-[#1A1915]">
-          Sign in to Folio
+        <h1 className="font-display text-2xl font-semibold tracking-tight text-[#19212D]">
+          {t("loginTitle")}
         </h1>
-        <p className="text-xs leading-relaxed text-[#6B6961]">
-          Your minimalist AI workspace for summarizing, PDF-archiving, and
-          searching WhatsApp &amp; uploaded invoices.
+        <p className="text-xs leading-relaxed text-[#596270]">
+          {t("loginSubtitle")}
         </p>
       </div>
 
@@ -252,7 +253,7 @@ export function LoginForm() {
       <div className="space-y-2">
         <Button
           type="button"
-          variant="dark"
+          variant="default"
           size="lg"
           className="w-full"
           onClick={handleGoogleSignIn}
@@ -280,7 +281,7 @@ export function LoginForm() {
               />
             </svg>
           )}
-          Continue with Google
+          {t("google")}
         </Button>
 
         <Button
@@ -290,18 +291,18 @@ export function LoginForm() {
           className="w-full"
           onClick={() => setPhoneOpen((v) => !v)}
         >
-          <Phone className="h-4 w-4 text-[#D97757]" />
-          Continue with Phone Number
+          <Phone className="h-4 w-4 text-[#B54708]" />
+          {t("phone")}
         </Button>
 
         {phoneOpen && (
           <form
             onSubmit={otpSent ? handleVerifyPhoneOtp : handleSendPhoneOtp}
-            className="space-y-3 rounded-xl border border-[#E5E4DF] bg-[#FAF9F5] p-3.5"
+            className="space-y-3 rounded-xl border border-[#E1E4E8] bg-[#FFFFFF] p-3.5"
           >
             <div className="space-y-1">
               <Label htmlFor="login-phone" className="text-xs">
-                Phone Number (SMS OTP)
+                {t("phoneNumber")}
               </Label>
               <Input
                 id="login-phone"
@@ -316,7 +317,7 @@ export function LoginForm() {
             {otpSent && (
               <div className="space-y-1">
                 <Label htmlFor="login-otp" className="text-xs">
-                  Enter 6-digit OTP
+                  {t("otp")}
                 </Label>
                 <Input
                   id="login-otp"
@@ -339,9 +340,9 @@ export function LoginForm() {
                 {loadingPhone ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : otpSent ? (
-                  "Verify OTP & Continue"
+                  t("verify")
                 ) : (
-                  "Send OTP"
+                  t("sendOtp")
                 )}
               </Button>
               {otpSent && (
@@ -354,23 +355,23 @@ export function LoginForm() {
                     setOtpCode("");
                   }}
                 >
-                  Change
+                  {t("change")}
                 </Button>
               )}
             </div>
           </form>
         )}
 
-        <p className="flex items-center justify-center gap-1 text-[11px] text-[#7A776E]">
+        <p className="flex items-center justify-center gap-1 text-[11px] text-[#687282]">
           <ShieldCheck className="h-3 w-3 text-[#4C7050]" />
-          New users verify via Google or Phone OTP first
+          {t("firstSignIn")}
         </p>
       </div>
 
       <div className="relative flex items-center py-1">
         <Separator className="flex-1" />
-        <span className="px-3 text-[11px] uppercase tracking-wider text-[#96938A]">
-          Returning user
+        <span className="px-3 text-[11px] uppercase tracking-wider text-[#687282]">
+          {t("returning")}
         </span>
         <Separator className="flex-1" />
       </div>
@@ -378,7 +379,7 @@ export function LoginForm() {
       {/* Returning Users: Username + Password */}
       <form onSubmit={handleUsernameLogin} className="space-y-4">
         <div className="space-y-1.5">
-          <Label htmlFor="login-username">Username</Label>
+          <Label htmlFor="login-username">{t("username")}</Label>
           <Input
             id="login-username"
             value={username}
@@ -389,17 +390,17 @@ export function LoginForm() {
         </div>
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <Label htmlFor="login-password">Password</Label>
+            <Label htmlFor="login-password">{t("password")}</Label>
             <button
               type="button"
               onClick={() => {
                 setForgotIdentifier(username);
-                setResetSent(false);
+                setResetSent(false);setRecoveryOtp("");
                 setForgotOpen(true);
               }}
-              className="text-[11px] font-medium text-[#D97757] hover:underline cursor-pointer"
+              className="text-[11px] font-medium text-[#B54708] hover:underline cursor-pointer"
             >
-              Forgot password?
+              {t("forgot")}
             </button>
           </div>
           <Input
@@ -407,7 +408,7 @@ export function LoginForm() {
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="Enter your linked password"
+            placeholder={t("passwordPlaceholder")}
             autoComplete="current-password"
           />
         </div>
@@ -421,9 +422,9 @@ export function LoginForm() {
           {loadingLogin ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
-            <ArrowRight className="h-4 w-4 text-[#D97757]" />
+            <ArrowRight className="h-4 w-4 text-[#B54708]" />
           )}
-          Sign in with Username &amp; Password
+          {t("login")}
         </Button>
       </form>
 
@@ -432,39 +433,26 @@ export function LoginForm() {
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <KeyRound className="h-4 w-4 text-[#D97757]" />
-              Reset your Folio password
+              <KeyRound className="h-4 w-4 text-[#B54708]" />
+              {t("resetTitle")}
             </DialogTitle>
             <DialogDescription>
-              Enter your username or linked Gmail address. We&apos;ll send a
-              password reset link to your verified Gmail, or you can always
-              click <strong>Continue with Google</strong> directly.
+              {t("resetDescription")}
             </DialogDescription>
           </DialogHeader>
 
           {resetSent ? (
-            <div className="space-y-4 py-2">
-              <div className="flex items-start gap-2.5 rounded-xl border border-[#CEE0CF] bg-[#EFF5EF] p-3.5 text-xs text-[#3F6343]">
-                <MailCheck className="mt-0.5 h-4 w-4 shrink-0" />
-                <span>
-                  If an active account matches{" "}
-                  <strong>{forgotIdentifier}</strong>, a password reset link
-                  has been sent to its linked Gmail inbox.
-                </span>
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                className="w-full"
-                onClick={() => setForgotOpen(false)}
-              >
-                Back to Sign In
-              </Button>
-            </div>
+            <form onSubmit={verifyRecovery} className="space-y-4">
+              <p className="text-sm text-muted">{t("resetSent")}</p>
+              <Label htmlFor="recovery-code">{t("otp")}</Label>
+              <Input id="recovery-code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={recoveryOtp} onChange={e => setRecoveryOtp(e.target.value.replace(/\D/g,"").slice(0,6))}/>
+              <Button type="submit" disabled={verifyingRecovery||recoveryOtp.length!==6} className="w-full">{t("verify")}</Button>
+              <Button type="button" variant="outline" className="w-full" onClick={()=>{setResetSent(false);setRecoveryOtp("");}}>{t("change")}</Button>
+            </form>
           ) : (
             <form onSubmit={handleForgotSubmit} className="space-y-4">
               <div className="space-y-1.5">
-                <Label htmlFor="forgot-identifier">Username or Gmail</Label>
+                <Label htmlFor="forgot-identifier">{t("usernameGmail")}</Label>
                 <Input
                   id="forgot-identifier"
                   value={forgotIdentifier}
@@ -479,13 +467,13 @@ export function LoginForm() {
                   variant="outline"
                   onClick={() => setForgotOpen(false)}
                 >
-                  Cancel
+                  {t("cancel")}
                 </Button>
                 <Button type="submit" disabled={sendingReset}>
                   {sendingReset && (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   )}
-                  Send Reset Link
+                  {t("sendReset")}
                 </Button>
               </div>
             </form>

@@ -249,8 +249,8 @@ export function EstimatesClient({ initialBusiness }: EstimatesClientProps) {
   if (needsMigration) {
     return (
       <div className="mx-auto max-w-2xl px-6 py-16">
-        <div className="rounded-2xl border border-[#E5E4DF] bg-white p-8 text-center shadow-sm">
-          <ClipboardList className="mx-auto mb-3 h-10 w-10 text-[#D97757]" />
+        <div className="rounded-2xl border border-[#E1E4E8] bg-white p-8 text-center shadow-sm">
+          <ClipboardList className="mx-auto mb-3 h-10 w-10 text-[#B54708]" />
           <h2 className="text-xl font-semibold text-[#1C1917]">
             Run Estimates Migration in Supabase
           </h2>
@@ -263,7 +263,7 @@ export function EstimatesClient({ initialBusiness }: EstimatesClientProps) {
           </p>
           <button
             onClick={fetchEstimates}
-            className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#D97757] px-4 py-2 text-sm font-medium text-white hover:bg-[#c56747]"
+            className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#B54708] px-4 py-2 text-sm font-medium text-white hover:bg-[#c56747]"
           >
             <RefreshCw className="h-4 w-4" />
             Retry Connection
@@ -274,7 +274,7 @@ export function EstimatesClient({ initialBusiness }: EstimatesClientProps) {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF9F5] px-4 py-6 sm:px-8">
+    <div className="min-h-screen bg-[#FFFFFF] px-4 py-6 sm:px-8">
       <div className="mx-auto max-w-7xl space-y-6">
         {/* Header */}
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -289,7 +289,7 @@ export function EstimatesClient({ initialBusiness }: EstimatesClientProps) {
           {editingId && (
             <button
               onClick={() => resetForm()}
-              className="rounded-lg border border-[#E5E4DF] bg-white px-3 py-1.5 text-xs font-medium text-[#1C1917]"
+              className="rounded-lg border border-[#E1E4E8] bg-white px-3 py-1.5 text-xs font-medium text-[#1C1917]"
             >
               + New Estimate
             </button>
@@ -301,7 +301,7 @@ export function EstimatesClient({ initialBusiness }: EstimatesClientProps) {
           {/* Left: Form */}
           <form
             onSubmit={handleSave}
-            className="space-y-4 rounded-xl border border-[#E5E4DF] bg-white p-5 lg:col-span-7"
+            className="space-y-4 rounded-xl border border-[#E1E4E8] bg-white p-5 lg:col-span-7"
           >
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div>
@@ -311,7 +311,7 @@ export function EstimatesClient({ initialBusiness }: EstimatesClientProps) {
                 <input
                   value={estimateNumber}
                   onChange={(e) => setEstimateNumber(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[#E5E4DF] px-3 py-2 font-mono text-sm"
+                  className="mt-1 w-full rounded-lg border border-[#E1E4E8] px-3 py-2 font-mono text-sm"
                 />
               </div>
               <div>
@@ -322,7 +322,7 @@ export function EstimatesClient({ initialBusiness }: EstimatesClientProps) {
                   type="date"
                   value={estimateDate}
                   onChange={(e) => setEstimateDate(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[#E5E4DF] px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-lg border border-[#E1E4E8] px-3 py-2 text-sm"
                 />
               </div>
               <div>
@@ -333,7 +333,7 @@ export function EstimatesClient({ initialBusiness }: EstimatesClientProps) {
                   type="date"
                   value={validUntil}
                   onChange={(e) => setValidUntil(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[#E5E4DF] px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-lg border border-[#E1E4E8] px-3 py-2 text-sm"
                 />
               </div>
             </div>
@@ -348,7 +348,7 @@ export function EstimatesClient({ initialBusiness }: EstimatesClientProps) {
                   value={customer}
                   onChange={(e) => setCustomer(e.target.value)}
                   placeholder="e.g. Ramesh Enterprises"
-                  className="mt-1 w-full rounded-lg border border-[#E5E4DF] px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-lg border border-[#E1E4E8] px-3 py-2 text-sm"
                 />
               </div>
               <div>
@@ -359,7 +359,7 @@ export function EstimatesClient({ initialBusiness }: EstimatesClientProps) {
                   value={customerPhone}
                   onChange={(e) => setCustomerPhone(e.target.value)}
                   placeholder="e.g. 9876543210"
-                  className="mt-1 w-full rounded-lg border border-[#E5E4DF] px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-lg border border-[#E1E4E8] px-3 py-2 text-sm"
                 />
               </div>
             </div>
@@ -378,7 +378,7 @@ export function EstimatesClient({ initialBusiness }: EstimatesClientProps) {
                       { name: "", qty: "1", unit_price: "" },
                     ])
                   }
-                  className="inline-flex items-center gap-1 text-xs font-medium text-[#D97757] hover:underline"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#B54708] hover:underline"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   Add Item
@@ -396,7 +396,7 @@ export function EstimatesClient({ initialBusiness }: EstimatesClientProps) {
                       )
                     }
                     placeholder="Item description"
-                    className="col-span-6 rounded-lg border border-[#E5E4DF] px-3 py-1.5 text-sm"
+                    className="col-span-6 rounded-lg border border-[#E1E4E8] px-3 py-1.5 text-sm"
                   />
                   <input
                     type="number"
@@ -411,7 +411,7 @@ export function EstimatesClient({ initialBusiness }: EstimatesClientProps) {
                       )
                     }
                     placeholder="Qty"
-                    className="col-span-2 rounded-lg border border-[#E5E4DF] px-2 py-1.5 font-mono text-sm"
+                    className="col-span-2 rounded-lg border border-[#E1E4E8] px-2 py-1.5 font-mono text-sm"
                   />
                   <input
                     type="number"
@@ -426,7 +426,7 @@ export function EstimatesClient({ initialBusiness }: EstimatesClientProps) {
                       )
                     }
                     placeholder="Rate ₹"
-                    className="col-span-3 rounded-lg border border-[#E5E4DF] px-2 py-1.5 font-mono text-sm"
+                    className="col-span-3 rounded-lg border border-[#E1E4E8] px-2 py-1.5 font-mono text-sm"
                   />
                   <button
                     type="button"
@@ -454,7 +454,7 @@ export function EstimatesClient({ initialBusiness }: EstimatesClientProps) {
                   max="100"
                   value={gstPercent}
                   onChange={(e) => setGstPercent(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[#E5E4DF] px-3 py-2 font-mono text-sm"
+                  className="mt-1 w-full rounded-lg border border-[#E1E4E8] px-3 py-2 font-mono text-sm"
                 />
               </div>
               <div>
@@ -464,7 +464,7 @@ export function EstimatesClient({ initialBusiness }: EstimatesClientProps) {
                 <select
                   value={status}
                   onChange={(e) => setStatus(e.target.value as EstimateStatus)}
-                  className="mt-1 w-full rounded-lg border border-[#E5E4DF] px-3 py-2 text-sm capitalize"
+                  className="mt-1 w-full rounded-lg border border-[#E1E4E8] px-3 py-2 text-sm capitalize"
                 >
                   <option value="draft">Draft</option>
                   <option value="sent">Sent</option>
@@ -483,14 +483,14 @@ export function EstimatesClient({ initialBusiness }: EstimatesClientProps) {
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="e.g. Prices valid for 15 days. 50% advance on order confirmation."
-                className="mt-1 w-full rounded-lg border border-[#E5E4DF] px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-lg border border-[#E1E4E8] px-3 py-2 text-sm"
               />
             </div>
 
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#D97757] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#c56747] disabled:opacity-60"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#B54708] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#c56747] disabled:opacity-60"
             >
               {saving && <Loader2 className="h-4 w-4 animate-spin" />}
               {editingId ? "Update Estimation Bill" : "Save Estimation Bill"}
@@ -498,8 +498,8 @@ export function EstimatesClient({ initialBusiness }: EstimatesClientProps) {
           </form>
 
           {/* Right: Live Preview */}
-          <div className="rounded-xl border border-[#E5E4DF] bg-white p-6 lg:col-span-5">
-            <div className="border-b-2 border-[#D97757] pb-3 flex items-start justify-between">
+          <div className="rounded-xl border border-[#E1E4E8] bg-white p-6 lg:col-span-5">
+            <div className="border-b-2 border-[#B54708] pb-3 flex items-start justify-between">
               <div>
                 <p className="text-base font-semibold text-[#1C1917]">
                   {initialBusiness.business_name}
@@ -511,7 +511,7 @@ export function EstimatesClient({ initialBusiness }: EstimatesClientProps) {
                 )}
               </div>
               <div className="text-right">
-                <span className="rounded bg-[#FDF8F5] px-2 py-0.5 text-[11px] font-semibold uppercase text-[#D97757]">
+                <span className="rounded bg-[#FDF8F5] px-2 py-0.5 text-[11px] font-semibold uppercase text-[#B54708]">
                   Estimation Bill
                 </span>
                 <p className="mt-1 font-mono text-xs text-[#5C5B57]">
@@ -533,7 +533,7 @@ export function EstimatesClient({ initialBusiness }: EstimatesClientProps) {
               </div>
             </div>
 
-            <div className="mt-4 border-t border-[#E5E4DF] pt-3">
+            <div className="mt-4 border-t border-[#E1E4E8] pt-3">
               <table className="w-full text-xs">
                 <thead>
                   <tr className="text-[#6B6A65]">
@@ -568,7 +568,7 @@ export function EstimatesClient({ initialBusiness }: EstimatesClientProps) {
               </table>
             </div>
 
-            <div className="mt-4 space-y-1 border-t border-[#E5E4DF] pt-3 text-xs">
+            <div className="mt-4 space-y-1 border-t border-[#E1E4E8] pt-3 text-xs">
               <div className="flex justify-between text-[#6B6A65]">
                 <span>Subtotal</span>
                 <span className="font-mono">₹{liveTotals.subtotal.toFixed(2)}</span>
@@ -579,7 +579,7 @@ export function EstimatesClient({ initialBusiness }: EstimatesClientProps) {
               </div>
               <div className="flex justify-between pt-1 text-sm font-semibold text-[#1C1917]">
                 <span>Estimated Total</span>
-                <span className="font-mono text-[#D97757]">
+                <span className="font-mono text-[#B54708]">
                   ₹{liveTotals.total_amount.toFixed(2)}
                 </span>
               </div>
@@ -588,7 +588,7 @@ export function EstimatesClient({ initialBusiness }: EstimatesClientProps) {
         </div>
 
         {/* Saved Estimates List */}
-        <div className="rounded-xl border border-[#E5E4DF] bg-white p-5">
+        <div className="rounded-xl border border-[#E1E4E8] bg-white p-5">
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <h2 className="text-base font-semibold text-[#1C1917]">
               Saved Estimation Bills ({filteredEstimates.length})
@@ -600,13 +600,13 @@ export function EstimatesClient({ initialBusiness }: EstimatesClientProps) {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search estimate or customer..."
-                  className="rounded-lg border border-[#E5E4DF] bg-[#FAF9F5] py-1.5 pl-9 pr-3 text-xs"
+                  className="rounded-lg border border-[#E1E4E8] bg-[#FFFFFF] py-1.5 pl-9 pr-3 text-xs"
                 />
               </div>
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
-                className="rounded-lg border border-[#E5E4DF] px-2.5 py-1.5 text-xs"
+                className="rounded-lg border border-[#E1E4E8] px-2.5 py-1.5 text-xs"
               >
                 <option value="all">All Statuses</option>
                 <option value="draft">Draft</option>
@@ -632,7 +632,7 @@ export function EstimatesClient({ initialBusiness }: EstimatesClientProps) {
               {filteredEstimates.map((est) => (
                 <div
                   key={est.id}
-                  className="flex flex-col gap-3 rounded-xl border border-[#E5E4DF] p-4 sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-3 rounded-xl border border-[#E1E4E8] p-4 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div>
                     <div className="flex items-center gap-2">
@@ -668,14 +668,14 @@ export function EstimatesClient({ initialBusiness }: EstimatesClientProps) {
                   <div className="flex flex-wrap items-center gap-2">
                     <a
                       href={`/api/estimates/${est.id}/pdf`}
-                      className="inline-flex items-center gap-1 rounded-lg border border-[#E5E4DF] bg-white px-2.5 py-1.5 text-xs font-medium text-[#1C1917] hover:bg-[#FAF9F5]"
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#E1E4E8] bg-white px-2.5 py-1.5 text-xs font-medium text-[#1C1917] hover:bg-[#FFFFFF]"
                     >
                       <Download className="h-3.5 w-3.5" />
                       PDF
                     </a>
                     <button
                       onClick={() => shareWhatsApp(est)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-[#E5E4DF] bg-white px-2.5 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-50"
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#E1E4E8] bg-white px-2.5 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-50"
                     >
                       <Send className="h-3.5 w-3.5" />
                       WhatsApp
@@ -685,7 +685,7 @@ export function EstimatesClient({ initialBusiness }: EstimatesClientProps) {
                       <>
                         <button
                           onClick={() => handleEdit(est)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-[#E5E4DF] bg-white px-2.5 py-1.5 text-xs font-medium text-[#1C1917] hover:bg-[#FAF9F5]"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[#E1E4E8] bg-white px-2.5 py-1.5 text-xs font-medium text-[#1C1917] hover:bg-[#FFFFFF]"
                         >
                           <Edit3 className="h-3.5 w-3.5" />
                           Edit
